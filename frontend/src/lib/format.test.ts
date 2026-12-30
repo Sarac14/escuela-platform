@@ -4,11 +4,14 @@ import { test } from 'node:test';
 import {
   croppedSize,
   formatLongDate,
+  hasSchoolContent,
   homeContent,
   mapSearchUrl,
   objectPosition,
   portableTextToHtml,
   requireSiteSettings,
+  schoolContent,
+  schoolValues,
   srcsetWidths,
   splitParagraphs,
   telHref,
@@ -235,4 +238,87 @@ test('the hotspot becomes a position inside the cropped image', () => {
   assert.equal(objectPosition(hotspot, { top: 0, bottom: 0, left: 0.2, right: 0.2 }), '50% 25%');
   assert.equal(objectPosition(hotspot, { top: 0.5, bottom: 0, left: 0, right: 0 }), '50% 0%');
   assert.equal(objectPosition(null), '50% 50%');
+});
+
+test('a missing school page gives empty content', () => {
+  const empty = {
+    introParagraphs: [],
+    introImage: null,
+    milestones: [],
+    tributeName: '',
+    tributeParagraphs: [],
+    tributeImage: null,
+    philosophyParagraphs: [],
+    values: [],
+    methodsParagraphs: [],
+    methods: [],
+    methodsPhotos: [],
+  };
+  assert.deepEqual(schoolContent(null), empty);
+  assert.deepEqual(
+    schoolContent({
+      introText: ' ',
+      introImage: { alt: 'sin archivo' },
+      milestones: [{ date: '2022', title: ' ' }, null],
+      tributeName: '  ',
+      values: [{ description: 'sin nombre' }],
+      methods: null,
+      methodsPhotos: [{ alt: 'sin archivo' }, null],
+    }),
+    empty,
+  );
+  assert.equal(hasSchoolContent(schoolContent(null)), false);
+});
+
+test('a complete school page is cleaned up', () => {
+  const content = schoolContent({
+    introText: 'uno\ndos',
+    introImage: image,
+    milestones: [
+      { date: '2022-11-25', title: ' Apertura ', description: 'a\nb', image },
+      { date: ' Hoy ', title: 'Ahora', image: { alt: 'sin archivo' } },
+    ],
+    tributeName: ' Nombre ',
+    tributeText: 'texto',
+    tributeImage: image,
+    philosophyText: 'idea',
+    values: [{ title: ' Respeto ', description: 'cuidar' }],
+    methodsText: 'así',
+    methods: [{ title: ' Proyectos ' }],
+    methodsPhotos: [image],
+  });
+  assert.deepEqual(content, {
+    introParagraphs: ['uno', 'dos'],
+    introImage: image,
+    milestones: [
+      {
+        date: '25 de noviembre de 2022',
+        isoDate: '2022-11-25',
+        title: 'Apertura',
+        description: ['a', 'b'],
+        image,
+      },
+      { date: 'Hoy', isoDate: undefined, title: 'Ahora', description: [], image: null },
+    ],
+    tributeName: 'Nombre',
+    tributeParagraphs: ['texto'],
+    tributeImage: image,
+    philosophyParagraphs: ['idea'],
+    values: [{ title: 'Respeto', description: ['cuidar'] }],
+    methodsParagraphs: ['así'],
+    methods: [{ title: 'Proyectos', description: [] }],
+    methodsPhotos: [image],
+  });
+  assert.equal(hasSchoolContent(content), true);
+});
+
+test('only three photos of the methods are kept, skipping those without a file', () => {
+  const photos = [{ alt: 'x' }, image, image, image, image];
+  assert.equal(schoolContent({ methodsPhotos: photos }).methodsPhotos.length, 3);
+});
+
+test('without values of its own the school page uses the names of the home page', () => {
+  assert.deepEqual(schoolValues([], ['Respeto']), [{ title: 'Respeto', description: [] }]);
+  const own = [{ title: 'Orden', description: ['a'] }];
+  assert.deepEqual(schoolValues(own, ['Respeto']), own);
 });

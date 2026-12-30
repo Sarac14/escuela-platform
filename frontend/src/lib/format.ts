@@ -261,3 +261,98 @@ export function objectPosition(hotspot: SanityImage['hotspot'], crop?: ImageCrop
   const y = percent(hotspot?.y ?? 0.5, crop?.top ?? 0, crop?.bottom ?? 0);
   return hotspot ? `${x} ${y}` : '50% 50%';
 }
+
+interface RawEntry {
+  title?: Text;
+  description?: Text;
+}
+
+interface RawMilestone extends RawEntry {
+  date?: Text;
+  image?: RawImage<SanityImage>;
+}
+
+export interface RawSchoolPage {
+  introText?: Text;
+  introImage?: RawImage<SanityImage>;
+  milestones?: List<RawMilestone>;
+  tributeName?: Text;
+  tributeText?: Text;
+  tributeImage?: RawImage<SanityImage>;
+  philosophyText?: Text;
+  values?: List<RawEntry>;
+  methodsText?: Text;
+  methods?: List<RawEntry>;
+  methodsPhotos?: RawImage<SanityImage>[] | null;
+}
+
+export interface Entry {
+  title: string;
+  description: string[];
+}
+
+export interface Milestone extends Entry {
+  /** As it is shown. */
+  date: string;
+  /** Only when Sanity holds a full date. */
+  isoDate: string | undefined;
+  image: SanityImage | null;
+}
+
+export interface SchoolContent {
+  introParagraphs: string[];
+  introImage: SanityImage | null;
+  milestones: Milestone[];
+  tributeName: string;
+  tributeParagraphs: string[];
+  tributeImage: SanityImage | null;
+  philosophyParagraphs: string[];
+  values: Entry[];
+  methodsParagraphs: string[];
+  methods: Entry[];
+  methodsPhotos: SanityImage[];
+}
+
+const entries = (list: List<RawEntry> | undefined): Entry[] =>
+  titled(list).map(({ title, description }) => ({
+    title,
+    description: splitParagraphs(description),
+  }));
+
+/** A full date is written out; anything else, such as a year, is shown as it was typed. */
+function milestoneDate(value: Text | undefined) {
+  const text = value?.trim() ?? '';
+  const isoDate = /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : undefined;
+  return { date: isoDate ? formatLongDate(isoDate) : text, isoDate };
+}
+
+/** The school page is optional as a whole, and so is each of its fields. */
+export function schoolContent(raw: RawSchoolPage | null): SchoolContent {
+  return {
+    introParagraphs: splitParagraphs(raw?.introText),
+    introImage: imageOrNull(raw?.introImage),
+    milestones: titled(raw?.milestones).map(({ date, title, description, image }) => ({
+      ...milestoneDate(date),
+      title,
+      description: splitParagraphs(description),
+      image: imageOrNull(image),
+    })),
+    tributeName: raw?.tributeName?.trim() ?? '',
+    tributeParagraphs: splitParagraphs(raw?.tributeText),
+    tributeImage: imageOrNull(raw?.tributeImage),
+    philosophyParagraphs: splitParagraphs(raw?.philosophyText),
+    values: entries(raw?.values),
+    methodsParagraphs: splitParagraphs(raw?.methodsText),
+    methods: entries(raw?.methods),
+    methodsPhotos: images(raw?.methodsPhotos).slice(0, 3),
+  };
+}
+
+export function hasSchoolContent(content: SchoolContent): boolean {
+  return Object.values(content).some((value) => Boolean(value && value.length !== 0));
+}
+
+/** The values of the school page, or the names that the home page lists. */
+export function schoolValues(own: Entry[], homeNames: string[]): Entry[] {
+  return own.length > 0 ? own : homeNames.map((title) => ({ title, description: [] }));
+}

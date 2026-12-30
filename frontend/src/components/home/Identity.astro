@@ -1,5 +1,6 @@
 ---
 import Pending from '../Pending.astro';
+import Wave from '../Wave.astro';
 import Star from './Star.astro';
 
 interface Props {
@@ -33,20 +34,18 @@ const panels = [
 {(statements.length > 0 || values.length > 0) && (
   <section aria-labelledby="identidad" class="on-dark bg-primary-dark relative text-white">
     {/* The two curves overlap the padding of the neighbouring sections. */}
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 1440 80"
-      preserveAspectRatio="none"
-      class="fill-primary-dark pointer-events-none absolute inset-x-0 bottom-full h-8 w-full translate-y-px lg:h-14"
-    >
-      <path d="M0 80V48C240 0 480 0 720 32s480 40 720-8v56z" />
-    </svg>
+    <Wave edge="top" />
     <div class="mx-auto max-w-6xl px-4 py-14 wrap-break-word sm:px-8 lg:py-20">
-      <h2 id="identidad" class="text-4xl leading-[1.08] font-extrabold text-white lg:text-[3.25rem]">
+      <h2
+        id="identidad"
+        class="text-4xl leading-[1.08] font-extrabold text-white lg:text-[3.25rem]"
+      >
         Nuestra identidad
       </h2>
       {statements.length > 0 && (
-        <div class:list={['mt-10 grid gap-10', statements.length > 1 && 'lg:grid-cols-2 lg:gap-16']}>
+        <div
+          class:list={['mt-10 grid gap-10', statements.length > 1 && 'lg:grid-cols-2 lg:gap-16']}
+        >
           {statements.map(({ title, paragraphs }) => (
             <div class="min-w-0 max-w-[55ch]">
               <h3 class="text-gold text-3xl leading-[1.1] font-bold">{title}</h3>
@@ -82,13 +81,6 @@ const panels = [
         </div>
       )}
     </div>
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 1440 80"
-      preserveAspectRatio="none"
-      class="fill-primary-dark pointer-events-none absolute inset-x-0 top-full z-[1] h-8 w-full -translate-y-px lg:h-14"
-    >
-      <path d="M0 0v24c240 48 480 56 720 32S1200 0 1440 32V0z" />
-    </svg>
+    <Wave edge="bottom" />
   </section>
 )}

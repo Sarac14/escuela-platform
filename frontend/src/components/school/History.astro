@@ -1,0 +1,71 @@
+---
+import type { Milestone } from '../../lib/format';
+import Star from '../home/Star.astro';
+import Pending from '../Pending.astro';
+import SanityPicture from '../SanityPicture.astro';
+
+interface Props {
+  milestones: Milestone[];
+}
+
+const { milestones } = Astro.props;
+const last = milestones.length - 1;
+---
+
+{milestones.length === 0 ? (
+  <Pending what="falta la historia." field="La escuela, pestaña Historia" />
+) : (
+  <section aria-labelledby="historia" class="bg-cream">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-8 lg:py-24">
+      <h2 id="historia" class="text-4xl leading-[1.08] font-extrabold lg:text-[3.25rem]">
+        Nuestra historia
+      </h2>
+      <ol class="mt-12">
+        {milestones.map(({ date, isoDate, title, description, image }, index) => (
+          <li class="relative pb-14 pl-12 last:pb-0 md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:gap-20 md:pl-0">
+            {/* The line runs from the first star to the last one. */}
+            {last > 0 && (
+              <span
+                aria-hidden="true"
+                class:list={[
+                  'bg-accent absolute left-4 w-2 -translate-x-1/2 md:left-[16.5rem]',
+                  index === 0 ? 'top-5' : 'top-0',
+                  index === last ? 'h-5' : 'bottom-0',
+                ]}
+              />
+            )}
+            <span
+              aria-hidden="true"
+              class="bg-primary absolute top-0 left-4 flex size-10 -translate-x-1/2 items-center justify-center rounded-full md:left-[16.5rem]"
+            >
+              <Star class="text-gold size-7" />
+            </span>
+            <div class="min-w-0 wrap-break-word md:text-right">
+              {date && (
+                <p class="font-display text-primary text-3xl leading-[1.1] font-extrabold lg:text-4xl">
+                  {isoDate ? <time datetime={isoDate}>{date}</time> : date}
+                </p>
+              )}
+            </div>
+            <div class="min-w-0 wrap-break-word">
+              <h3 class="mt-2 text-2xl leading-[1.15] font-bold md:mt-0 lg:text-3xl">{title}</h3>
+              {description.map((paragraph) => (
+                <p class="mt-3 max-w-[60ch] text-lg">{paragraph}</p>
+              ))}
+              {image && (
+                <div class="mt-5 max-w-xl overflow-hidden rounded-3xl">
+                  <SanityPicture
+                    image={image}
+                    widths={[320, 480, 640, 960, 1280]}
+                    sizes="(min-width: 40rem) 36rem, calc(100vw - 5rem)"
+                    class="w-full"
+                  />
+                </div>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+)}

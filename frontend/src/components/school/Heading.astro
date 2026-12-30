@@ -1,0 +1,70 @@
+---
+import type { SanityImage } from '../../lib/format';
+import Star from '../home/Star.astro';
+import Pending from '../Pending.astro';
+import SanityPicture from '../SanityPicture.astro';
+
+interface Props {
+  paragraphs: string[];
+  image: SanityImage | null;
+  /** Background under the photo, the same as the section that follows. */
+  cream: boolean;
+}
+
+const { paragraphs, image, cream } = Astro.props;
+---
+
+<div class="on-dark bg-primary relative overflow-hidden text-white">
+  <div
+    aria-hidden="true"
+    class="border-primary-dark pointer-events-none absolute -top-32 -right-28 size-80 rounded-full border-[2.5rem] lg:size-[34rem] lg:border-[4rem]"
+  ></div>
+  <Star class="text-gold absolute top-6 right-6 size-12 rotate-12 lg:top-16 lg:right-[14%] lg:size-24" />
+  <div
+    class:list={[
+      'relative mx-auto max-w-6xl px-4 pt-14 sm:px-8 lg:pt-20',
+      image ? 'pb-28 lg:pb-44' : 'pb-16 lg:pb-24',
+    ]}
+  >
+    <h1 class="text-[clamp(3.5rem,15vw,9rem)] leading-[0.95] font-extrabold text-white">
+      La escuela
+    </h1>
+    {paragraphs.length > 0 && (
+      <div class="mt-6 max-w-3xl space-y-4 text-xl wrap-break-word lg:text-3xl lg:leading-snug">
+        {paragraphs.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+    )}
+  </div>
+</div>
+{paragraphs.length === 0 && (
+  <Pending what="falta la presentación." field="La escuela, pestaña Historia, campo Presentación" />
+)}
+{!image && (
+  <Pending
+    what="falta la foto principal."
+    field="La escuela, pestaña Historia, campo Foto principal"
+  />
+)}
+{image && (
+  <div class:list={['overflow-x-clip pb-16 lg:pb-24', cream ? 'bg-cream' : 'bg-white']}>
+    <div class="relative mx-auto -mt-20 max-w-6xl px-4 sm:px-8 lg:-mt-32">
+      <div
+        aria-hidden="true"
+        class="border-accent absolute -top-8 -left-10 size-40 rounded-full border-[1.25rem] lg:-top-14 lg:-left-12 lg:size-64 lg:border-[2rem]"
+      ></div>
+      {/* Whole, without a ratio: there are people right at the edges. */}
+      <div class="relative overflow-hidden rounded-3xl lg:rounded-[2.5rem]">
+        <SanityPicture
+          image={image}
+          widths={[480, 640, 960, 1280, 1920, 2240]}
+          sizes="(min-width: 72rem) 68rem, calc(100vw - 2rem)"
+          priority
+          class="w-full"
+        />
+      </div>
+      <Star class="text-gold absolute right-0 -bottom-10 size-16 rotate-12 lg:-right-4 lg:-bottom-14 lg:size-36" />
+    </div>
+  </div>
+)}

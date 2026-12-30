@@ -1,0 +1,72 @@
+---
+import type { SanityImage } from '../../lib/format';
+import Star from '../home/Star.astro';
+import Pending from '../Pending.astro';
+import SanityPicture from '../SanityPicture.astro';
+
+interface Props {
+  name: string;
+  paragraphs: string[];
+  image: SanityImage | null;
+}
+
+const { name, paragraphs, image } = Astro.props;
+const filled = Boolean(name || image || paragraphs.length > 0);
+---
+
+{!filled && <Pending what="falta el homenaje." field="La escuela, pestaña Homenaje" />}
+{filled && (
+  <section
+    aria-labelledby="homenaje"
+    class="on-gold bg-gold text-primary-dark relative overflow-hidden"
+  >
+    <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16 lg:py-28">
+      <div class="min-w-0 wrap-break-word">
+        <h2 id="homenaje" class="text-primary-dark font-extrabold">
+          {name ? (
+            <>
+              <span class="block text-3xl leading-[1.1] lg:text-4xl">En honor a</span>{' '}
+              <span class="mt-2 block text-[clamp(3rem,11vw,6rem)] leading-none wrap-anywhere">
+                {name}
+              </span>
+            </>
+          ) : (
+            <span class="block text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
+              Nuestro homenaje
+            </span>
+          )}
+        </h2>
+        {paragraphs.length > 0 && (
+          <div class="mt-8 max-w-[58ch] space-y-4 text-lg lg:text-xl">
+            {paragraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+        )}
+      </div>
+      {image ? (
+        <div class="relative mx-auto w-full max-w-[26rem] px-3">
+          <Star class="absolute -top-8 -right-2 size-24 rotate-12 text-white" />
+          {/* Whole, without a ratio: it may be a poster with text up to the edges. */}
+          <div class="relative overflow-hidden rounded-[2rem] border-8 border-white bg-white">
+            <SanityPicture
+              image={image}
+              widths={[320, 480, 640, 960]}
+              sizes="(min-width: 28rem) 25rem, calc(100vw - 3.5rem)"
+              class="w-full"
+            />
+          </div>
+        </div>
+      ) : (
+        <div
+          aria-hidden="true"
+          class="relative mx-auto aspect-square w-full max-w-44 lg:max-w-[22rem]"
+        >
+          <div class="absolute inset-0 rounded-full border-[1.25rem] border-white lg:border-[3.5rem]"></div>
+          <Star class="text-primary absolute inset-[18%] size-[64%]" />
+          <Star class="absolute -top-2 -right-2 size-10 rotate-12 lg:size-16 text-white" />
+        </div>
+      )}
+    </div>
+  </section>
+)}

@@ -1,0 +1,63 @@
+---
+import type { Entry } from '../../lib/format';
+import Star from '../home/Star.astro';
+import Pending from '../Pending.astro';
+
+interface Props {
+  values: Entry[];
+  /** Whether the school page has its own, with descriptions. */
+  own: boolean;
+}
+
+const { values, own } = Astro.props;
+// Literal class names, so that Tailwind finds them.
+const colors = [
+  { panel: 'bg-primary text-white', title: 'text-gold', star: 'text-accent-sky' },
+  { panel: 'bg-gold text-primary-dark', title: 'text-primary-dark', star: 'text-white' },
+  { panel: 'bg-accent text-primary-dark', title: 'text-primary-dark', star: 'text-white' },
+  { panel: 'bg-white text-primary-dark', title: 'text-primary', star: 'text-gold' },
+  { panel: 'bg-accent-sky text-primary-dark', title: 'text-primary-dark', star: 'text-white' },
+];
+---
+
+{!own && (
+  <Pending
+    what="faltan los valores con su descripción."
+    field="La escuela, pestaña Filosofía y valores"
+  />
+)}
+{values.length > 0 && (
+  <section aria-labelledby="valores" class="bg-surface">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-8 lg:py-24">
+      <h2 id="valores" class="text-4xl leading-[1.08] font-extrabold lg:text-[3.25rem]">
+        Nuestros valores
+      </h2>
+      <ul class="mt-10 flex flex-wrap gap-4 lg:gap-6">
+        {values.map(({ title, description }, index) => {
+          const color = colors[index % colors.length]!;
+          return (
+            <li
+              class:list={[
+                'relative flex min-w-0 grow basis-full flex-col justify-end overflow-hidden rounded-[2rem] px-5 pt-20 pb-6 md:basis-[45%] lg:px-8 lg:pb-8',
+                color.panel,
+              ]}
+            >
+              <Star class={`absolute -top-4 -right-4 size-28 rotate-12 ${color.star}`} />
+              <h3
+                class:list={[
+                  'relative text-4xl leading-[1.05] font-extrabold hyphens-auto wrap-anywhere lg:text-5xl',
+                  color.title,
+                ]}
+              >
+                {title}
+              </h3>
+              {description.map((paragraph) => (
+                <p class="relative mt-3 max-w-[50ch] text-lg wrap-break-word">{paragraph}</p>
+              ))}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+)}

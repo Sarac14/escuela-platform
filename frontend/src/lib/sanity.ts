@@ -4,11 +4,14 @@ import { createImageUrlBuilder } from '@sanity/image-url';
 import {
   homeContent,
   requireSiteSettings,
+  schoolContent,
   type HomeContent,
   type PortableTextBody,
   type RawHomePage,
+  type RawSchoolPage,
   type RawSiteSettings,
   type SanityImage,
+  type SchoolContent,
   type SiteSettings,
 } from './format';
 
@@ -57,6 +60,20 @@ const homeQuery = `*[_id == "homePage"][0]{
   admissionsText
 }`;
 
+const schoolQuery = `*[_id == "schoolPage"][0]{
+  introText,
+  introImage{${imageFields}},
+  milestones[]{date, title, description, image{${imageFields}}},
+  tributeName,
+  tributeText,
+  tributeImage{${imageFields}},
+  philosophyText,
+  values[]{title, description},
+  methodsText,
+  methods[]{title, description},
+  methodsPhotos[]{${imageFields}}
+}`;
+
 const newsQuery = `*[_type == "newsPost" && defined(title) && defined(slug.current) && defined(publishedOn)]
   | order(publishedOn desc, _createdAt desc) {
     title,
@@ -90,6 +107,11 @@ export function getSiteSettings(): Promise<SiteSettings> {
 /** The home page document may not exist yet: everything in it is optional. */
 export async function getHomeContent(): Promise<HomeContent> {
   return homeContent(await query<RawHomePage | null>('la portada', homeQuery));
+}
+
+/** The school page document may not exist yet either. */
+export async function getSchoolContent(): Promise<SchoolContent> {
+  return schoolContent(await query<RawSchoolPage | null>('la página La escuela', schoolQuery));
 }
 
 /** Published news, newest first. */

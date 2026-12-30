@@ -1,0 +1,65 @@
+---
+import Star from '../home/Star.astro';
+import Pending from '../Pending.astro';
+import Wave from '../Wave.astro';
+
+interface Props {
+  paragraphs: string[];
+  mission: string[];
+  vision: string[];
+}
+
+const { paragraphs, mission, vision } = Astro.props;
+// Literal class names, so that Tailwind finds them.
+const statements = [
+  { title: 'Misión', text: mission, panel: 'bg-gold' },
+  { title: 'Visión', text: vision, panel: 'bg-accent' },
+].filter(({ text }) => text.length > 0);
+---
+
+{paragraphs.length === 0 && (
+  <Pending what="falta el texto de filosofía." field="La escuela, pestaña Filosofía y valores" />
+)}
+{(paragraphs.length > 0 || statements.length > 0) && (
+  <section aria-labelledby="filosofia" class="on-dark bg-primary-dark relative text-white">
+    <Wave edge="top" />
+    <div class="mx-auto max-w-6xl px-4 py-16 wrap-break-word sm:px-8 lg:py-24">
+      <h2
+        id="filosofia"
+        class="text-4xl leading-[1.08] font-extrabold text-white lg:text-[3.25rem]"
+      >
+        Filosofía
+      </h2>
+      {paragraphs.length > 0 && (
+        <div class="font-display mt-8 max-w-4xl space-y-4 text-2xl leading-snug lg:text-4xl lg:leading-tight">
+          {paragraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+      )}
+      {statements.length > 0 && (
+        <div class:list={['mt-12 grid gap-8', statements.length > 1 && 'lg:grid-cols-2']}>
+          {statements.map(({ title, text, panel }) => (
+            <div
+              class:list={[
+                'text-primary-dark relative min-w-0 overflow-hidden rounded-[2rem] p-6 sm:p-10',
+                panel,
+              ]}
+            >
+              <Star class="absolute -top-4 -right-4 size-24 rotate-12 text-white" />
+              <h3 class="text-primary-dark relative text-3xl leading-[1.1] font-extrabold lg:text-4xl">
+                {title}
+              </h3>
+              <div class="relative mt-4 max-w-[55ch] space-y-4 text-lg lg:text-xl">
+                {text.map((paragraph) => (
+                  <p>{paragraph}</p>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+    <Wave edge="bottom" />
+  </section>
+)}

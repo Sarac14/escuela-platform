@@ -1,0 +1,63 @@
+---
+import Visit from '../components/home/Visit.astro';
+import Heading from '../components/school/Heading.astro';
+import History from '../components/school/History.astro';
+import Methods from '../components/school/Methods.astro';
+import Philosophy from '../components/school/Philosophy.astro';
+import Tribute from '../components/school/Tribute.astro';
+import Values from '../components/school/Values.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { hasSchoolContent, schoolValues, truncateWords } from '../lib/format';
+import { getHomeContent, getSchoolContent, getSiteSettings } from '../lib/sanity';
+
+const [settings, home, school] = await Promise.all([
+  getSiteSettings(),
+  getHomeContent(),
+  getSchoolContent(),
+]);
+const description =
+  truncateWords(school.introParagraphs.join(' ')) || `La escuela: ${settings.name}.`;
+const values = schoolValues(school.values, home.values);
+const hasTribute = Boolean(
+  school.tributeName || school.tributeImage || school.tributeParagraphs.length > 0,
+);
+// The tribute and the closing block are both gold: something has to sit between them.
+const goldMeetsGold =
+  hasTribute &&
+  values.length === 0 &&
+  [
+    school.philosophyParagraphs,
+    home.mission,
+    home.vision,
+    school.methodsParagraphs,
+    school.methods,
+    school.methodsPhotos,
+  ].every((list) => list.length === 0);
+---
+
+<BaseLayout title="La escuela" description={description} noindex={!hasSchoolContent(school)}>
+  <Heading
+    paragraphs={school.introParagraphs}
+    image={school.introImage}
+    cream={school.milestones.length > 0}
+  />
+  <History milestones={school.milestones} />
+  <Tribute
+    name={school.tributeName}
+    paragraphs={school.tributeParagraphs}
+    image={school.tributeImage}
+  />
+  <Philosophy
+    paragraphs={school.philosophyParagraphs}
+    mission={home.mission}
+    vision={home.vision}
+  />
+  <Values values={values} own={school.values.length > 0} />
+  <Methods
+    paragraphs={school.methodsParagraphs}
+    methods={school.methods}
+    photos={school.methodsPhotos}
+  />
+  {goldMeetsGold && <div aria-hidden="true" class="h-12 bg-white lg:h-20"></div>}
+  <Visit settings={settings} paragraphs={home.admissionsParagraphs} />
+</BaseLayout>
