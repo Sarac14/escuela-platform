@@ -58,7 +58,13 @@ const { name } = await getSiteSettings();
             <a
               href={href}
               aria-current={isCurrentPath(Astro.url.pathname, href) ? 'page' : undefined}
-              class="text-ink hover:text-primary hover:bg-surface aria-[current=page]:text-primary aria-[current=page]:border-primary aria-[current=page]:bg-surface flex min-h-11 items-center border-l-4 border-transparent px-3 text-base font-medium whitespace-nowrap aria-[current=page]:font-bold xl:border-b-4 xl:border-l-0 xl:px-2 xl:pt-1 xl:text-[0.9375rem]"
+              class:list={[
+                'text-ink hover:text-primary hover:bg-surface aria-[current=page]:text-primary aria-[current=page]:border-primary aria-[current=page]:bg-surface flex min-h-11 items-center border-l-4 border-transparent px-3 text-base font-medium whitespace-nowrap aria-[current=page]:font-bold xl:border-l-0 xl:text-[0.9375rem]',
+                // A gold pill on the desktop menu only.
+                href === '/admisiones'
+                  ? 'xl:bg-gold xl:text-primary-dark xl:ml-1 xl:rounded-full xl:px-3 xl:font-bold xl:hover:underline xl:aria-[current=page]:ring-2 xl:aria-[current=page]:ring-primary-dark'
+                  : 'xl:border-b-4 xl:px-2 xl:pt-1',
+              ]}
             >
               {label}
             </a>

@@ -261,13 +261,3 @@ export function objectPosition(hotspot: SanityImage['hotspot'], crop?: ImageCrop
   const y = percent(hotspot?.y ?? 0.5, crop?.top ?? 0, crop?.bottom ?? 0);
   return hotspot ? `${x} ${y}` : '50% 50%';
 }
-
-/**
- * The sections that get the tinted background, so that tinted and white ones alternate. `anchor`
- * is always tinted when present; without it the first section is white.
- */
-export function sectionTones<Id extends string>(ids: Id[], anchor: Id): Set<Id> {
-  const at = ids.indexOf(anchor);
-  const parity = at === -1 ? 1 : at % 2;
-  return new Set(ids.filter((_, index) => index % 2 === parity));
-}

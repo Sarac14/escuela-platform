@@ -11,10 +11,14 @@
   --color-link: #007780;
   --color-surface: #eef6fb;
   --color-ink: #1e2a3a;
+  /* From the school sign. Like the accents, only with primary-dark text, or as text on blue. */
+  --color-gold: #ffc233;
+  --color-cream: #fff6dc;
 }
 
 @theme inline {
   --font-sans: var(--font-cabin);
+  --font-display: var(--font-baloo);
 }
 
 @layer base {
@@ -26,6 +30,7 @@
   h1,
   h2,
   h3 {
+    @apply font-display;
     color: var(--color-primary);
     text-wrap: balance;
   }
@@ -37,6 +42,10 @@
 
   .on-dark :focus-visible {
     outline-color: var(--color-accent-sky);
+  }
+
+  .on-gold :focus-visible {
+    outline-color: var(--color-primary-dark);
   }
 }
 
@@ -82,7 +91,7 @@
 
 @layer components {
   .button {
-    @apply inline-flex min-h-12 items-center justify-center rounded-md border-2 px-6 py-2 text-center font-semibold;
+    @apply inline-flex min-h-12 items-center justify-center rounded-full border-2 px-6 py-2 text-center font-semibold;
   }
 
   .button-primary {
@@ -91,6 +100,10 @@
 
   .button-secondary {
     @apply text-primary border-primary bg-white hover:underline;
+  }
+
+  .button-gold {
+    @apply text-primary-dark border-gold bg-gold hover:underline;
   }
 
   /* The next two go on top of the primary color. */

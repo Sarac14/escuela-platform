@@ -5,10 +5,9 @@ import SanityPicture from '../SanityPicture.astro';
 
 interface Props {
   photos: SanityPhoto[];
-  tinted: boolean;
 }
 
-const { photos, tinted } = Astro.props;
+const { photos } = Astro.props;
 ---
 
 {photos.length === 0 && (
@@ -18,23 +17,27 @@ const { photos, tinted } = Astro.props;
   />
 )}
 {photos.length > 0 && (
-  <section aria-labelledby="equipo" class:list={[tinted && 'bg-surface']}>
-    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-8 lg:py-20">
-      <h2 id="equipo" class="text-2xl font-bold sm:text-3xl">
+  <section aria-labelledby="equipo" class="bg-white">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-8 lg:py-24">
+      <h2 id="equipo" class="text-4xl leading-[1.08] font-extrabold lg:text-[3.25rem]">
         Nuestro equipo
       </h2>
-      <div class:list={['mt-6 grid gap-8', photos.length > 1 && 'lg:grid-cols-2']}>
+      <div class="mt-10 grid gap-12">
         {photos.map((photo) => (
           <figure class="min-w-0">
             {/* Whole, without a ratio: there are people right at the edges. */}
-            <SanityPicture
-              image={photo}
-              widths={[480, 640, 960, 1280, 1920]}
-              sizes="(min-width: 64rem) 33rem, calc(100vw - 2rem)"
-              class="w-full"
-            />
+            <div class="overflow-hidden rounded-2xl">
+              <SanityPicture
+                image={photo}
+                widths={[480, 640, 960, 1280, 1920, 2240]}
+                sizes="(min-width: 72rem) 68rem, calc(100vw - 2rem)"
+                class="w-full"
+              />
+            </div>
             {photo.caption?.trim() && (
-              <figcaption class="mt-2 wrap-break-word">{photo.caption}</figcaption>
+              <figcaption class="bg-gold text-primary-dark font-display ml-4 w-fit max-w-[calc(100%-2rem)] rounded-b-2xl px-6 py-2 text-xl leading-[1.2] font-bold wrap-break-word">
+                {photo.caption}
+              </figcaption>
             )}
           </figure>
         ))}

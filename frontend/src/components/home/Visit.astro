@@ -13,55 +13,60 @@ const chat = whatsappHref(whatsapp);
 const map = mapSearchUrl(name, address);
 ---
 
-{/* A boxed panel with white around it, so it does not merge with the footer of the same color. */}
-<section aria-labelledby="admisiones" class="px-4 py-12 sm:px-8 lg:py-20">
-  <div class="on-dark bg-primary mx-auto grid max-w-6xl gap-8 rounded-xl px-5 py-8 text-white sm:px-10 sm:py-12 lg:grid-cols-2 lg:gap-12">
+{/* Gold, so it does not merge with the blue footer. */}
+<section aria-labelledby="admisiones" class="on-gold bg-gold text-primary-dark relative overflow-hidden">
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full border-[2rem] border-white lg:size-96 lg:border-[3rem]"
+  >
+  </div>
+  <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-24">
     <div class="min-w-0 wrap-break-word">
-      <h2 id="admisiones" class="text-2xl font-bold text-white sm:text-3xl">
+      <h2 id="admisiones" class="text-primary-dark text-4xl leading-[1.05] font-extrabold sm:text-5xl lg:text-6xl">
         Admisiones y visitas
       </h2>
       {paragraphs.length > 0 && (
-        <div class="mt-4 max-w-[60ch] space-y-4 text-lg">
+        <div class="mt-6 max-w-[60ch] space-y-4 text-lg">
           {paragraphs.map((paragraph) => (
             <p>{paragraph}</p>
           ))}
         </div>
       )}
-      <a href="/admisiones" class="button button-inverse mt-6 w-full sm:w-auto">
-        Información de admisiones
-      </a>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <a href="/admisiones" class="button button-primary">
+          Información de admisiones
+        </a>
+        {chat && (
+          <a href={chat} class="button button-primary">
+            Escríbenos por WhatsApp
+          </a>
+        )}
+        {call && (
+          <a href={call} class="button button-primary">
+            Llamar al {phone}
+          </a>
+        )}
+      </div>
     </div>
 
-    <div class="min-w-0 wrap-break-word">
-      {(chat || call) && (
-        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          {chat && (
-            <a href={chat} class="button button-outline">
-              Escríbenos por WhatsApp
-            </a>
-          )}
-          {call && (
-            <a href={call} class="button button-outline">
-              Llamar al {phone}
-            </a>
-          )}
-        </div>
-      )}
-      {openingHours && (
-        <p class="mt-6">
-          <span class="font-semibold">Horario:</span> {openingHours}
-        </p>
-      )}
-      {map && (
-        <>
-          <p class="mt-4">
-            <span class="font-semibold">Dirección:</span> {address}
+    {(openingHours || map) && (
+      <div class="min-w-0 rounded-3xl bg-white p-6 text-lg wrap-break-word sm:p-8">
+        {openingHours && (
+          <p>
+            <span class="font-semibold">Horario:</span> {openingHours}
           </p>
-          <a href={map} class="inline-flex min-h-11 items-center font-semibold underline">
-            Ver en el mapa
-          </a>
-        </>
-      )}
-    </div>
+        )}
+        {map && (
+          <>
+            <p class="mt-4 first:mt-0">
+              <span class="font-semibold">Dirección:</span> {address}
+            </p>
+            <a href={map} class="mt-2 inline-flex min-h-11 items-center font-semibold underline">
+              Ver en el mapa
+            </a>
+          </>
+        )}
+      </div>
+    )}
   </div>
 </section>

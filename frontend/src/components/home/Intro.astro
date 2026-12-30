@@ -2,15 +2,15 @@
 import type { SanityImage } from '../../lib/format';
 import Pending from '../Pending.astro';
 import SanityPicture from '../SanityPicture.astro';
+import Star from './Star.astro';
 
 interface Props {
   title: string;
   paragraphs: string[];
   image: SanityImage | null;
-  tinted: boolean;
 }
 
-const { title, paragraphs, image, tinted } = Astro.props;
+const { title, paragraphs, image } = Astro.props;
 ---
 
 {paragraphs.length === 0 && (
@@ -26,37 +26,46 @@ const { title, paragraphs, image, tinted } = Astro.props;
   />
 )}
 {paragraphs.length > 0 && (
-  <section aria-labelledby="bienvenida" class:list={[tinted && 'bg-surface']}>
+  <section aria-labelledby="bienvenida" class="overflow-hidden bg-white">
     <div
       class:list={[
-        'mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-8 lg:gap-12 lg:py-20',
-        image && 'lg:grid-cols-[3fr_2fr]',
+        'mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-8 lg:gap-16 lg:py-24',
+        image && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]',
       ]}
     >
       <div class="min-w-0 wrap-break-word">
-        <h2 id="bienvenida" class="text-2xl font-bold sm:text-3xl">
+        <h2 id="bienvenida" class="text-4xl leading-[1.08] font-extrabold lg:text-[3.25rem]">
           {title}
         </h2>
-        <div class="mt-4 max-w-[60ch] space-y-4 text-lg">
+        <div class="mt-6 max-w-[60ch] space-y-4 text-lg">
           {paragraphs.map((paragraph) => (
-            <p>{paragraph}</p>
+            <p class="first:text-primary-dark first:text-xl first:font-medium lg:first:text-2xl">
+              {paragraph}
+            </p>
           ))}
         </div>
-        <a
-          href="/la-escuela"
-          class="text-link mt-4 inline-flex min-h-11 items-center font-semibold underline"
-        >
+        <a href="/la-escuela" class="button button-primary mt-8">
           Más sobre la escuela
         </a>
       </div>
       {image && (
-        <SanityPicture
-          image={image}
-          ratio={3 / 4}
-          widths={[320, 480, 640, 960]}
-          sizes="(min-width: 64rem) 26rem, (min-width: 30rem) 26rem, calc(100vw - 2rem)"
-          class="w-full max-w-[26rem] justify-self-center"
-        />
+        <div class="relative mx-auto w-full max-w-[28rem] px-4 sm:px-6">
+          <div
+            aria-hidden="true"
+            class="border-accent absolute -top-6 right-0 aspect-square w-3/5 rounded-full border-[1.5rem]"
+          />
+          <Star class="text-gold absolute -bottom-10 -left-2 size-32 -rotate-12" />
+          {/* A half circle on top: the radius is half the width of a 3/4 box. */}
+          <div class="relative aspect-[3/4] overflow-hidden [border-radius:50%_50%_1.5rem_1.5rem/37.5%_37.5%_1.5rem_1.5rem]">
+            <SanityPicture
+              image={image}
+              ratio={3 / 4}
+              widths={[320, 480, 640, 960]}
+              sizes="(min-width: 30rem) 25rem, calc(100vw - 4rem)"
+              fill
+            />
+          </div>
+        </div>
       )}
     </div>
   </section>

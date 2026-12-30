@@ -9,7 +9,7 @@ import Team from '../components/home/Team.astro';
 import Visit from '../components/home/Visit.astro';
 import Pending from '../components/Pending.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { sectionTones, truncateWords } from '../lib/format';
+import { truncateWords } from '../lib/format';
 import { getHomeContent, getNewsPosts, getSiteSettings } from '../lib/sanity';
 
 const [settings, home, posts] = await Promise.all([
@@ -21,39 +21,16 @@ const { name, motto, district } = settings;
 const description =
   truncateWords(home.introParagraphs.join(' ')) ||
   `${[name, motto, district].filter(Boolean).join('. ')}.`;
-
-// Only the sections that are really shown take part in the alternation of backgrounds.
-const present = {
-  intro: home.introParagraphs.length > 0,
-  identity: home.mission.length + home.vision.length + home.values.length > 0,
-  levels: home.levels.length > 0,
-  activities: home.activities.length > 0,
-  team: home.teamPhotos.length > 0,
-  news: posts.length > 0,
-};
-const ids = (Object.keys(present) as (keyof typeof present)[]).filter((id) => present[id]);
-const tinted = sectionTones(ids, 'identity');
 ---
 
 <BaseLayout title={name} description={description}>
-  {/* Without photos the top is tinted, unless the section right below already is. */}
-  <Hero settings={settings} slides={home.heroSlides} tinted={!ids[0] || !tinted.has(ids[0])} />
-  <Intro
-    title={home.introTitle}
-    paragraphs={home.introParagraphs}
-    image={home.introImage}
-    tinted={tinted.has('intro')}
-  />
-  <Identity
-    mission={home.mission}
-    vision={home.vision}
-    values={home.values}
-    tinted={tinted.has('identity')}
-  />
-  <Levels levels={home.levels} tinted={tinted.has('levels')} />
-  <Activities activities={home.activities} tinted={tinted.has('activities')} />
-  <Team photos={home.teamPhotos} tinted={tinted.has('team')} />
-  <LatestNews posts={posts.slice(0, 3)} tinted={tinted.has('news')} />
+  <Hero settings={settings} slides={home.heroSlides} />
+  <Intro title={home.introTitle} paragraphs={home.introParagraphs} image={home.introImage} />
+  <Identity mission={home.mission} vision={home.vision} values={home.values} />
+  <Levels levels={home.levels} />
+  <Activities activities={home.activities} />
+  <Team photos={home.teamPhotos} />
+  <LatestNews posts={posts.slice(0, 3)} />
   {home.admissionsParagraphs.length === 0 && (
     <Pending
       what="falta el texto de admisiones."

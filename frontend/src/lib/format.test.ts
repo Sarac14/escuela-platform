@@ -9,7 +9,6 @@ import {
   objectPosition,
   portableTextToHtml,
   requireSiteSettings,
-  sectionTones,
   srcsetWidths,
   splitParagraphs,
   telHref,
@@ -236,15 +235,4 @@ test('the hotspot becomes a position inside the cropped image', () => {
   assert.equal(objectPosition(hotspot, { top: 0, bottom: 0, left: 0.2, right: 0.2 }), '50% 25%');
   assert.equal(objectPosition(hotspot, { top: 0.5, bottom: 0, left: 0, right: 0 }), '50% 0%');
   assert.equal(objectPosition(null), '50% 50%');
-});
-
-test('tinted and white sections alternate', () => {
-  const tinted = (ids: string[]) => [...sectionTones(ids, 'identity')];
-  assert.deepEqual(tinted(['levels', 'activities', 'team']), ['activities']);
-  assert.deepEqual(tinted(['intro', 'identity', 'levels', 'activities']), [
-    'identity',
-    'activities',
-  ]);
-  assert.deepEqual(tinted(['identity', 'levels', 'activities']), ['identity', 'activities']);
-  assert.deepEqual(tinted([]), []);
 });

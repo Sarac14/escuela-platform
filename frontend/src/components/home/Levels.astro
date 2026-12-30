@@ -5,11 +5,16 @@ import SanityPicture from '../SanityPicture.astro';
 
 interface Props {
   levels: Level[];
-  tinted: boolean;
 }
 
-const { levels, tinted } = Astro.props;
+const { levels } = Astro.props;
 const withoutImage = levels.some((level) => !level.image);
+
+// Literal class names, so that Tailwind finds them.
+const columns =
+  ['', 'mx-auto max-w-xl', 'md:grid-cols-2', 'md:grid-cols-3', 'md:grid-cols-2'][levels.length] ??
+  'md:grid-cols-2';
+const panels = ['bg-accent', 'bg-gold', 'bg-accent-sky', 'bg-white'];
 ---
 
 {(levels.length === 0 || withoutImage) && (
@@ -19,37 +24,40 @@ const withoutImage = levels.some((level) => !level.image);
   />
 )}
 {levels.length > 0 && (
-  <section aria-labelledby="niveles" class:list={[tinted && 'bg-surface']}>
-    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-8 lg:py-20">
-      <h2 id="niveles" class="text-2xl font-bold sm:text-3xl">
+  <section aria-labelledby="niveles" class="bg-surface">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-8 lg:py-24">
+      <h2 id="niveles" class="text-4xl leading-[1.08] font-extrabold lg:text-[3.25rem]">
         Niveles educativos
       </h2>
-      <ul class="mt-6 grid gap-10 md:grid-cols-2">
-        {levels.map(({ title, grades, description, image }) => (
-          <li class="grid min-w-0 content-start gap-4 wrap-break-word lg:grid-cols-2 lg:items-center lg:gap-6">
+      <ul class:list={['mt-10 grid gap-8', columns]}>
+        {levels.map(({ title, grades, description, image }, index) => (
+          <li class="flex min-w-0 flex-col overflow-hidden rounded-[2rem] wrap-break-word">
             {image && (
-              <SanityPicture
-                image={image}
-                ratio={3 / 4}
-                widths={[320, 480, 640, 960]}
-                sizes="(min-width: 64rem) 16rem, (min-width: 48rem) 45vw, calc(100vw - 2rem)"
-                class="w-full"
-              />
+              <div class="aspect-square overflow-hidden">
+                <SanityPicture
+                  image={image}
+                  ratio={1}
+                  widths={[320, 480, 640, 960, 1200]}
+                  sizes="(min-width: 72rem) 34rem, (min-width: 48rem) 50vw, calc(100vw - 2rem)"
+                  fill
+                  class="motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:scale-105"
+                />
+              </div>
             )}
-            <div class="min-w-0">
-              <h3 class="text-xl font-bold">{title}</h3>
-              {grades && <p class="text-link text-lg font-semibold">{grades}</p>}
+            {/* Positioned so that the zoomed photo never paints over it. */}
+            <div class:list={['text-primary-dark relative grow p-6 sm:p-8', panels[index % panels.length]]}>
+              <h3 class="text-primary-dark text-3xl leading-[1.1] font-extrabold sm:text-4xl">
+                {title}
+              </h3>
+              {grades && <p class="font-display mt-1 text-2xl leading-[1.1] font-bold">{grades}</p>}
               {description.map((paragraph) => (
-                <p class="mt-2">{paragraph}</p>
+                <p class="mt-3 text-lg">{paragraph}</p>
               ))}
             </div>
           </li>
         ))}
       </ul>
-      <a
-        href="/niveles"
-        class="text-link mt-6 inline-flex min-h-11 items-center font-semibold underline"
-      >
+      <a href="/niveles" class="button button-primary mt-10">
         Ver niveles
       </a>
     </div>

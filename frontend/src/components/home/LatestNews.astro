@@ -7,10 +7,9 @@ import SanityPicture from '../SanityPicture.astro';
 interface Props {
   /** Newest first; the first one is highlighted. */
   posts: NewsPost[];
-  tinted: boolean;
 }
 
-const { posts, tinted } = Astro.props;
+const { posts } = Astro.props;
 const [featured, ...others] = posts;
 const titleLink = 'inline-flex min-h-11 items-center rounded-sm underline-offset-4 hover:underline';
 ---
@@ -18,23 +17,23 @@ const titleLink = 'inline-flex min-h-11 items-center rounded-sm underline-offset
 {!featured ? (
   <Pending what="todavía no hay noticias." field="Noticias (publica al menos una)" />
 ) : (
-  <section aria-labelledby="noticias" class:list={[tinted && 'bg-surface']}>
-    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-8 lg:py-20">
-      <h2 id="noticias" class="text-2xl font-bold sm:text-3xl">
+  <section aria-labelledby="noticias" class="bg-surface">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-8 lg:py-24">
+      <h2 id="noticias" class="text-4xl leading-[1.08] font-extrabold lg:text-[3.25rem]">
         Últimas noticias
       </h2>
-      <div class:list={['mt-6 grid gap-10', others.length > 0 && 'lg:grid-cols-[3fr_2fr]']}>
-        <article class:list={['min-w-0 wrap-break-word', others.length === 0 && 'max-w-3xl']}>
+      <div class:list={['mt-10 grid items-start gap-8', others.length > 0 && 'lg:grid-cols-[3fr_2fr]']}>
+        <article class:list={['min-w-0 rounded-3xl bg-white p-5 wrap-break-word sm:p-8', others.length === 0 && 'max-w-3xl']}>
           {featured.image && (
             <SanityPicture
               image={featured.image}
               ratio={3 / 2}
               widths={[400, 640, 960, 1280]}
               sizes="(min-width: 64rem) 40rem, calc(100vw - 2rem)"
-              class="mb-4 w-full"
+              class="mb-5 w-full"
             />
           )}
-          <h3 class="text-2xl font-bold">
+          <h3 class="text-3xl leading-[1.1] font-bold">
             <a href={`/noticias/${featured.slug}`} class={titleLink}>
               {featured.title}
             </a>
@@ -46,11 +45,11 @@ const titleLink = 'inline-flex min-h-11 items-center rounded-sm underline-offset
         </article>
 
         {others.length > 0 && (
-          <ul class="divide-primary/20 border-primary/20 divide-y border-t lg:border-t-0">
+          <ul class="grid gap-4">
             {others.map((post) => (
-              <li class="py-5 lg:first:pt-0">
+              <li class="border-accent rounded-3xl border-t-8 bg-white p-5">
                 <article class="min-w-0 wrap-break-word">
-                  <h3 class="text-xl font-bold">
+                  <h3 class="text-2xl leading-[1.1] font-bold">
                     <a href={`/noticias/${post.slug}`} class={titleLink}>
                       {post.title}
                     </a>
@@ -65,10 +64,7 @@ const titleLink = 'inline-flex min-h-11 items-center rounded-sm underline-offset
           </ul>
         )}
       </div>
-      <a
-        href="/noticias"
-        class="text-link mt-6 inline-flex min-h-11 items-center font-semibold underline"
-      >
+      <a href="/noticias" class="button button-primary mt-10">
         Todas las noticias
       </a>
     </div>

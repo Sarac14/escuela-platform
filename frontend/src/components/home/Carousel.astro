@@ -9,18 +9,22 @@ interface Props {
 const { slides } = Astro.props;
 const many = slides.length > 1;
 const control =
-  'text-primary hover:bg-surface border-primary inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border-2 bg-white font-semibold';
+  'text-primary hover:bg-surface border-primary inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border-2 bg-white font-semibold';
+const curve = 'lg:[border-radius:22%_0_0_22%/50%_0_0_50%]';
 ---
 
 {/* Without JavaScript only the first photo shows, and there are no controls. */}
 <section
-  class="relative"
+  class="relative lg:absolute lg:inset-y-0 lg:right-0 lg:w-[min(55%,calc(50%+3.5rem))]"
   aria-roledescription={many ? 'carrusel' : undefined}
   aria-label="Fotos de la escuela"
   data-carousel={many ? '' : undefined}
 >
+  {/* Turquoise and gold arcs that follow the curve of the photo on large screens. */}
+  <div aria-hidden="true" class:list={[curve, 'bg-accent absolute inset-y-0 right-0 -left-7 hidden lg:block']}></div>
+  <div aria-hidden="true" class:list={[curve, 'bg-gold absolute inset-y-0 right-0 -left-3.5 hidden lg:block']}></div>
   <div
-    class="relative aspect-[4/3] overflow-hidden lg:aspect-auto lg:h-[max(20rem,55vh)]"
+    class:list={[curve, 'relative aspect-[4/3] overflow-hidden lg:aspect-auto lg:h-full']}
     data-slides
   >
     {slides.map((slide, index) => (
@@ -35,7 +39,7 @@ const control =
         <SanityPicture
           image={slide}
           widths={[640, 960, 1280, 1600, 1920]}
-          sizes="(min-width: 64rem) 100vw, 134vw"
+          sizes="(min-width: 64rem) max(55vw, 72rem), 134vw"
           priority={index === 0}
           fill
           style={`object-position: ${objectPosition(slide.hotspot, slide.crop)}`}
@@ -46,11 +50,11 @@ const control =
 
   {many && (
     <div
-      class="on-dark bg-primary absolute right-2 bottom-2 flex items-center gap-2 rounded-lg p-1.5"
+      class="on-dark bg-primary absolute right-2 bottom-10 flex items-center gap-2 rounded-full p-1.5 lg:right-4 lg:bottom-4"
       hidden
       data-controls
     >
-      <span class="text-primary rounded-md bg-white px-2 py-1 text-sm font-semibold">
+      <span class="text-primary rounded-full bg-white px-2 py-1 text-sm font-semibold">
         <span data-position>1</span> de {slides.length}
       </span>
       <button type="button" class={control} data-previous>

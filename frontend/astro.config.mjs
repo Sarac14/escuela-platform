@@ -15,6 +15,15 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['sans-serif'],
     },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Baloo 2',
+      cssVariable: '--font-baloo',
+      weights: [700, 800],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['sans-serif'],
+    },
   ],
   vite: {
     plugins: [tailwindcss()],
