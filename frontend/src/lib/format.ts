@@ -349,10 +349,154 @@ export function schoolContent(raw: RawSchoolPage | null): SchoolContent {
 }
 
 export function hasSchoolContent(content: SchoolContent): boolean {
-  return Object.values(content).some((value) => Boolean(value && value.length !== 0));
+  return hasContent(content);
 }
 
 /** The values of the school page, or the names that the home page lists. */
 export function schoolValues(own: Entry[], homeNames: string[]): Entry[] {
   return own.length > 0 ? own : homeNames.map((title) => ({ title, description: [] }));
+}
+
+/** True when any field of a normalized page holds something. */
+export function hasContent(content: object): boolean {
+  return Object.values(content).some((value) => Boolean(value && value.length !== 0));
+}
+
+interface RawPageLevel {
+  title?: Text;
+  grades?: Text;
+  description?: Text;
+  highlights?: List<string>;
+  photos?: RawImage<SanityImage>[] | null;
+}
+
+export interface RawLevelsPage {
+  introText?: Text;
+  introImage?: RawImage<SanityImage>;
+  levels?: List<RawPageLevel>;
+  supportText?: Text;
+  supports?: List<RawEntry>;
+}
+
+export interface PageLevel {
+  title: string;
+  grades: string;
+  description: string[];
+  highlights: string[];
+  photos: SanityImage[];
+}
+
+export interface LevelsContent {
+  introParagraphs: string[];
+  introImage: SanityImage | null;
+  levels: PageLevel[];
+  supportParagraphs: string[];
+  supports: Entry[];
+}
+
+const texts = (list: List<string> | undefined) =>
+  (list ?? []).map((value) => value?.trim() ?? '').filter(Boolean);
+
+/** The levels page is optional as a whole, and so is each of its fields. */
+export function levelsContent(raw: RawLevelsPage | null): LevelsContent {
+  return {
+    introParagraphs: splitParagraphs(raw?.introText),
+    introImage: imageOrNull(raw?.introImage),
+    levels: titled(raw?.levels).map(({ title, grades, description, highlights, photos }) => ({
+      title,
+      grades: grades?.trim() ?? '',
+      description: splitParagraphs(description),
+      highlights: texts(highlights),
+      photos: images(photos).slice(0, 3),
+    })),
+    supportParagraphs: splitParagraphs(raw?.supportText),
+    supports: entries(raw?.supports),
+  };
+}
+
+/** The levels of the levels page, or those of the home page. */
+export function pageLevels(own: PageLevel[], home: Level[]): PageLevel[] {
+  if (own.length > 0) return own;
+  return home.map(({ title, grades, description, image }) => ({
+    title,
+    grades,
+    description,
+    highlights: [],
+    photos: image ? [image] : [],
+  }));
+}
+
+interface RawPageActivity extends RawActivity {
+  period?: Text;
+}
+
+export interface RawActivitiesPage {
+  introText?: Text;
+  introImage?: RawImage<SanityImage>;
+  activities?: List<RawPageActivity>;
+}
+
+export interface PageActivity extends Activity {
+  period: string;
+}
+
+export interface ActivitiesContent {
+  introParagraphs: string[];
+  introImage: SanityImage | null;
+  activities: PageActivity[];
+}
+
+/** The activities page is optional as a whole, and so is each of its fields. */
+export function activitiesContent(raw: RawActivitiesPage | null): ActivitiesContent {
+  return {
+    introParagraphs: splitParagraphs(raw?.introText),
+    introImage: imageOrNull(raw?.introImage),
+    activities: titled(raw?.activities).map(({ title, period, description, photos }) => ({
+      title,
+      period: period?.trim() ?? '',
+      description: splitParagraphs(description),
+      photos: images(photos).slice(0, 12),
+    })),
+  };
+}
+
+/** One id per title, in the same order; prefixed so that none matches another id of the page. */
+export function anchorIds(titles: string[]): string[] {
+  const used = new Set<string>();
+  return titles.map((title) => {
+    const slug = title
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    const base = `actividad-${slug || 'sin-titulo'}`;
+    let id = base;
+    for (let copy = 2; used.has(id); copy += 1) id = `${base}-${copy}`;
+    used.add(id);
+    return id;
+  });
+}
+
+/**
+ * How many photos go in each row of a mosaic, for 1 to 12 photos. A row is always filled, and
+ * the fewer photos it holds, the larger they are.
+ */
+export function mosaicRows(count: number): number[] {
+  const rows = [
+    [],
+    [1],
+    [2],
+    [3],
+    [2, 2],
+    [2, 3],
+    [2, 4],
+    [3, 4],
+    [2, 4, 2],
+    [2, 3, 4],
+    [3, 4, 3],
+    [2, 3, 4, 2],
+    [3, 4, 2, 3],
+  ];
+  return rows[count] ?? [];
 }

@@ -2,12 +2,18 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
+  activitiesContent,
+  anchorIds,
   croppedSize,
   formatLongDate,
   hasSchoolContent,
+  hasContent,
   homeContent,
+  levelsContent,
   mapSearchUrl,
+  mosaicRows,
   objectPosition,
+  pageLevels,
   portableTextToHtml,
   requireSiteSettings,
   schoolContent,
@@ -321,4 +327,152 @@ test('without values of its own the school page uses the names of the home page'
   assert.deepEqual(schoolValues([], ['Respeto']), [{ title: 'Respeto', description: [] }]);
   const own = [{ title: 'Orden', description: ['a'] }];
   assert.deepEqual(schoolValues(own, ['Respeto']), own);
+});
+
+const photo = { asset: { _ref: 'image-abc-300x400-jpg' } };
+const emptyLevels = {
+  introParagraphs: [],
+  introImage: null,
+  levels: [],
+  supportParagraphs: [],
+  supports: [],
+};
+const emptyActivities = { introParagraphs: [], introImage: null, activities: [] };
+
+test('a missing or empty levels page has no content', () => {
+  assert.deepEqual(levelsContent(null), emptyLevels);
+  assert.deepEqual(
+    levelsContent({
+      introText: '  ',
+      introImage: { alt: 'sin archivo' },
+      levels: [null, { grades: '1.º' }],
+      supportText: null,
+      supports: null,
+    }),
+    emptyLevels,
+  );
+  assert.equal(hasContent(levelsContent(null)), false);
+});
+
+test('a complete levels page is cleaned up', () => {
+  const content = levelsContent({
+    introText: 'uno\ndos',
+    introImage: photo,
+    levels: [
+      {
+        title: ' Primero ',
+        grades: ' 1.º a 3.º ',
+        description: 'a\nb',
+        highlights: [' Lectura ', '', null],
+        photos: [photo],
+      },
+    ],
+    supportText: 'apoyo',
+    supports: [{ title: ' Orientación ', description: 'c' }],
+  });
+  assert.deepEqual(content, {
+    introParagraphs: ['uno', 'dos'],
+    introImage: photo,
+    levels: [
+      {
+        title: 'Primero',
+        grades: '1.º a 3.º',
+        description: ['a', 'b'],
+        highlights: ['Lectura'],
+        photos: [photo],
+      },
+    ],
+    supportParagraphs: ['apoyo'],
+    supports: [{ title: 'Orientación', description: ['c'] }],
+  });
+  assert.equal(hasContent(content), true);
+});
+
+test('a level with half its data keeps three photos at most, only those with a file', () => {
+  const [level] = levelsContent({
+    levels: [{ title: 'A', photos: [{ alt: 'x' }, null, photo, photo, photo, photo] }],
+  }).levels;
+  assert.deepEqual(level, {
+    title: 'A',
+    grades: '',
+    description: [],
+    highlights: [],
+    photos: [photo, photo, photo],
+  });
+});
+
+test('without levels of its own the levels page uses those of the home page', () => {
+  const home = [{ title: 'Primario', grades: '1.º', description: ['a'], image: photo }];
+  assert.deepEqual(pageLevels([], home), [
+    { title: 'Primario', grades: '1.º', description: ['a'], highlights: [], photos: [photo] },
+  ]);
+  assert.deepEqual(pageLevels([], [{ ...home[0]!, image: null }])[0]!.photos, []);
+  const own = [{ title: 'B', grades: '', description: [], highlights: [], photos: [] }];
+  assert.deepEqual(pageLevels(own, home), own);
+});
+
+test('a missing or empty activities page has no content', () => {
+  assert.deepEqual(activitiesContent(null), emptyActivities);
+  assert.deepEqual(
+    activitiesContent({ introText: '', activities: [null, { period: 'mayo' }] }),
+    emptyActivities,
+  );
+  assert.equal(hasContent(activitiesContent(null)), false);
+});
+
+test('activities are cleaned up and keep twelve photos at most', () => {
+  const content = activitiesContent({
+    introText: 'hola',
+    introImage: photo,
+    activities: [
+      {
+        title: ' Feria ',
+        period: ' Mayo ',
+        description: 'a\nb',
+        photos: [{ alt: 'x' }, ...Array.from({ length: 15 }, () => photo)],
+      },
+      { title: 'Acto' },
+    ],
+  });
+  assert.equal(content.activities[0]!.photos.length, 12);
+  assert.deepEqual(
+    { ...content.activities[0], photos: [] },
+    { title: 'Feria', period: 'Mayo', description: ['a', 'b'], photos: [] },
+  );
+  assert.deepEqual(content.activities[1], {
+    title: 'Acto',
+    period: '',
+    description: [],
+    photos: [],
+  });
+  assert.equal(hasContent(content), true);
+});
+
+test('anchor ids come from the title, without accents, and never repeat', () => {
+  assert.deepEqual(anchorIds(['Día de la Niñez', '¡Feria científica!', '***']), [
+    'actividad-dia-de-la-ninez',
+    'actividad-feria-cientifica',
+    'actividad-sin-titulo',
+  ]);
+  assert.deepEqual(anchorIds(['Acto', 'Ácto', 'Acto 2', 'acto']), [
+    'actividad-acto',
+    'actividad-acto-2',
+    'actividad-acto-2-2',
+    'actividad-acto-3',
+  ]);
+});
+
+test('every number of photos fills whole rows of the mosaic', () => {
+  for (let count = 1; count <= 12; count += 1) {
+    const rows = mosaicRows(count);
+    assert.equal(
+      rows.reduce((sum, size) => sum + size, 0),
+      count,
+    );
+    assert.ok(rows.every((size) => size >= 1 && size <= 4));
+    // Only a single photo is left on its own; from five on the sizes vary.
+    if (count > 1) assert.ok(!rows.includes(1));
+    if (count >= 5) assert.ok(new Set(rows).size > 1);
+  }
+  assert.deepEqual(mosaicRows(0), []);
 });

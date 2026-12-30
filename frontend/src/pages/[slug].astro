@@ -6,7 +6,9 @@ import { getSiteSettings } from '../lib/sanity';
 // Placeholder pages so that no menu link leads to a 404.
 export function getStaticPaths() {
   return navItems
-    .filter(({ href }) => !['/', '/la-escuela', '/noticias'].includes(href))
+    .filter(
+      ({ href }) => !['/', '/la-escuela', '/niveles', '/actividades', '/noticias'].includes(href),
+    )
     .map(({ label, href }) => ({ params: { slug: href.slice(1) }, props: { label } }));
 }
 

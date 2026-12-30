@@ -1,0 +1,51 @@
+---
+import { mosaicRows, type SanityImage } from '../../lib/format';
+import SanityPicture from '../SanityPicture.astro';
+
+interface Props {
+  photos: SanityImage[];
+}
+
+const { photos } = Astro.props;
+const count = photos.length;
+// The row size of each photo, in order.
+const inRow = mosaicRows(count).flatMap((size) => Array<number>(size).fill(size));
+
+// Literal class names, so that Tailwind finds them. A row fills the twelve columns.
+const spans = ['', 'md:col-span-12', 'md:col-span-6', 'md:col-span-4', 'md:col-span-3'];
+const desktopSizes = ['', '36rem', '34rem', '23rem', '17rem'];
+const sizesFor = (index: number) => {
+  if (count === 1) return '(min-width: 38rem) 36rem, calc(100vw - 2rem)';
+  // With an odd number, the first one takes the whole width of a phone.
+  const phone = count % 2 === 1 && index === 0 ? '100vw' : '50vw';
+  const size = inRow[index]!;
+  const tablet = `${Math.round(100 / size)}vw`;
+  return `(min-width: 72rem) ${desktopSizes[size]}, (min-width: 48rem) ${tablet}, ${phone}`;
+};
+---
+
+<ul
+  class:list={[
+    'mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-12',
+    count === 1 && 'mx-auto max-w-xl',
+  ]}
+>
+  {photos.map((photo, index) => (
+    <li
+      class:list={[
+        'relative aspect-[3/4] min-w-0 overflow-hidden rounded-2xl sm:rounded-3xl',
+        count % 2 === 1 && index === 0 && 'col-span-2',
+        spans[inRow[index]!],
+      ]}
+    >
+      <SanityPicture
+        image={photo}
+        ratio={3 / 4}
+        widths={[240, 320, 480, 640, 960, 1280]}
+        sizes={sizesFor(index)}
+        fill
+        class="absolute inset-0 motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:scale-105"
+      />
+    </li>
+  ))}
+</ul>

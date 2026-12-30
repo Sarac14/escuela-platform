@@ -1,0 +1,145 @@
+---
+import type { PageLevel } from '../../lib/format';
+import Star from '../home/Star.astro';
+import Pending from '../Pending.astro';
+import SanityPicture from '../SanityPicture.astro';
+
+interface Props {
+  levels: PageLevel[];
+  /** Whether the levels page has its own, and not the ones of the home page. */
+  own: boolean;
+}
+
+const { levels, own } = Astro.props;
+const withoutPhotos = levels.some((level) => level.photos.length === 0);
+
+// Literal class names, so that Tailwind finds them. Gold is left to the closing block.
+const tones = [
+  { panel: 'bg-accent', star: 'text-white', ring: 'border-white' },
+  { panel: 'bg-cream', star: 'text-gold', ring: 'border-accent' },
+  { panel: 'bg-accent-sky', star: 'text-white', ring: 'border-white' },
+  { panel: 'bg-white', star: 'text-accent', ring: 'border-surface' },
+];
+// By number of photos.
+const frames = [
+  { width: '', columns: '' },
+  { width: 'max-w-[26rem]', columns: '' },
+  { width: 'max-w-[34rem]', columns: 'grid-cols-2' },
+  { width: 'max-w-[36rem]', columns: 'grid-cols-3' },
+];
+// With two, the second one sits lower; with three, the first one is as tall as the other two.
+const cellFor = (count: number, index: number) => {
+  if (count === 1) return '[border-radius:50%_50%_1.5rem_1.5rem/37.5%_37.5%_1.5rem_1.5rem]';
+  if (count === 2) return index === 1 ? 'mt-12 rounded-3xl' : 'rounded-3xl';
+  return index === 0 ? 'col-span-2 row-span-2 self-center rounded-3xl' : 'rounded-2xl';
+};
+const sizesFor = (count: number, index: number) => {
+  if (count === 1) return '(min-width: 28rem) 26rem, calc(100vw - 2rem)';
+  if (count === 2) return '(min-width: 36rem) 17rem, 50vw';
+  return index === 0 ? '(min-width: 38rem) 24rem, 66vw' : '(min-width: 38rem) 12rem, 33vw';
+};
+---
+
+{(!own || withoutPhotos) && (
+  <Pending
+    what={
+      !own
+        ? 'faltan los niveles de esta página; si la portada tiene niveles, se muestran esos.'
+        : 'a algún nivel le faltan fotos.'
+    }
+    field="Niveles, pestaña Niveles"
+  />
+)}
+{levels.map(({ title, grades, description, highlights, photos }, position) => {
+  const tone = tones[position % tones.length]!;
+  const flipped = position % 2 === 1;
+  const id = `nivel-${position + 1}`;
+  return (
+    <section
+      aria-labelledby={id}
+      class:list={['text-primary-dark relative overflow-hidden', tone.panel]}
+    >
+      <div
+        aria-hidden="true"
+        class:list={[
+          'pointer-events-none absolute -bottom-24 size-64 rounded-full border-[2rem] lg:size-96 lg:border-[3rem]',
+          tone.ring,
+          flipped ? '-left-24' : '-right-24',
+        ]}
+      />
+      <div
+        class:list={[
+          'relative mx-auto grid max-w-6xl items-center gap-14 px-4 py-16 sm:px-8 lg:gap-16 lg:py-24',
+          photos.length > 0 && 'lg:grid-cols-2',
+        ]}
+      >
+        <div class="min-w-0 wrap-break-word">
+          <h2
+            id={id}
+            class="text-primary-dark text-[clamp(2.75rem,1rem+7vw,5.5rem)] leading-none font-extrabold hyphens-auto wrap-anywhere"
+          >
+            {title}
+          </h2>
+          {grades && (
+            <p class="font-display bg-primary-dark mt-5 w-fit max-w-full rounded-3xl px-6 py-2 text-2xl leading-[1.2] font-bold text-white lg:text-3xl">
+              {grades}
+            </p>
+          )}
+          {description.length > 0 && (
+            <div class="mt-6 max-w-[58ch] space-y-4 text-lg lg:text-xl">
+              {description.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
+          )}
+          {highlights.length > 0 && (
+            <ul class="mt-8 space-y-3 text-lg font-semibold lg:text-xl">
+              {highlights.map((highlight) => (
+                <li class="flex gap-3">
+                  <Star class="text-primary-dark mt-0.5 size-6 shrink-0" />
+                  <span class="min-w-0">{highlight}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        {photos.length > 0 && (
+          <div
+            class:list={[
+              'relative mx-auto w-full',
+              frames[photos.length]!.width,
+              flipped && 'lg:order-first',
+            ]}
+          >
+            <Star class={`absolute -top-10 -right-3 size-24 rotate-12 ${tone.star}`} />
+            <Star class={`absolute -bottom-8 -left-3 size-20 -rotate-12 ${tone.star}`} />
+            <ul
+              class:list={[
+                'relative grid items-start gap-3 sm:gap-4',
+                frames[photos.length]!.columns,
+              ]}
+            >
+              {photos.map((photo, index) => (
+                <li
+                  class:list={[
+                    'relative aspect-[3/4] min-w-0 overflow-hidden',
+                    cellFor(photos.length, index),
+                  ]}
+                >
+                  <SanityPicture
+                    image={photo}
+                    ratio={3 / 4}
+                    widths={[160, 240, 320, 480, 640, 960]}
+                    sizes={sizesFor(photos.length, index)}
+                    fill
+                    class="absolute inset-0"
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+})}

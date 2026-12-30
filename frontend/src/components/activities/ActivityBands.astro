@@ -1,0 +1,80 @@
+---
+import type { PageActivity } from '../../lib/format';
+import Star from '../home/Star.astro';
+import Pending from '../Pending.astro';
+import Mosaic from './Mosaic.astro';
+
+interface Props {
+  activities: PageActivity[];
+  /** One per activity, in the same order. */
+  ids: string[];
+}
+
+const { activities, ids } = Astro.props;
+const withoutPhotos = activities.some((activity) => activity.photos.length === 0);
+---
+
+{(activities.length === 0 || withoutPhotos) && (
+  <Pending
+    what={
+      activities.length === 0 ? 'faltan las actividades.' : 'a alguna actividad le faltan fotos.'
+    }
+    field="Actividades, pestaña Actividades"
+  />
+)}
+{activities.map(({ title, period, description, photos }, position) => {
+  const dark = position % 2 === 1;
+  const id = ids[position]!;
+  return (
+    <section
+      id={id}
+      aria-labelledby={`${id}-titulo`}
+      class:list={[
+        'relative overflow-hidden',
+        dark ? 'on-dark bg-primary-dark text-white' : 'bg-cream',
+      ]}
+    >
+      {dark ? (
+        <>
+          <Star class="text-gold absolute top-4 right-6 size-14 rotate-12 lg:top-10 lg:right-[8%] lg:size-24" />
+          <Star class="text-accent absolute bottom-3 -left-4 size-20 -rotate-12 lg:size-32" />
+          <Star class="text-gold absolute right-1/4 bottom-6 size-8" />
+        </>
+      ) : (
+        <div
+          aria-hidden="true"
+          class="border-accent pointer-events-none absolute top-16 -right-24 hidden size-96 rounded-full border-[3rem] xl:block"
+        />
+      )}
+      <div class="relative mx-auto max-w-6xl px-4 py-16 wrap-break-word sm:px-8 lg:py-24">
+        <h2
+          id={`${id}-titulo`}
+          class:list={[
+            'max-w-4xl text-[clamp(2.5rem,1rem+6vw,5.5rem)] leading-none font-extrabold hyphens-auto wrap-anywhere',
+            dark ? 'text-gold' : 'text-primary-dark',
+          ]}
+        >
+          {title}
+        </h2>
+        {period && (
+          <p
+            class:list={[
+              'font-display mt-4 text-2xl leading-[1.2] font-bold lg:text-3xl',
+              dark ? 'text-white' : 'text-primary',
+            ]}
+          >
+            {period}
+          </p>
+        )}
+        {description.length > 0 && (
+          <div class="mt-5 max-w-[60ch] space-y-4 text-lg lg:text-xl">
+            {description.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+        )}
+        {photos.length > 0 && <Mosaic photos={photos} />}
+      </div>
+    </section>
+  );
+})}

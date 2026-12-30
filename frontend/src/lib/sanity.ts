@@ -2,12 +2,18 @@ import { createClient, type QueryParams } from '@sanity/client';
 import { createImageUrlBuilder } from '@sanity/image-url';
 
 import {
+  activitiesContent,
   homeContent,
+  levelsContent,
   requireSiteSettings,
   schoolContent,
+  type ActivitiesContent,
   type HomeContent,
+  type LevelsContent,
   type PortableTextBody,
+  type RawActivitiesPage,
   type RawHomePage,
+  type RawLevelsPage,
   type RawSchoolPage,
   type RawSiteSettings,
   type SanityImage,
@@ -74,6 +80,20 @@ const schoolQuery = `*[_id == "schoolPage"][0]{
   methodsPhotos[]{${imageFields}}
 }`;
 
+const levelsQuery = `*[_id == "levelsPage"][0]{
+  introText,
+  introImage{${imageFields}},
+  levels[]{title, grades, description, highlights, photos[]{${imageFields}}},
+  supportText,
+  supports[]{title, description}
+}`;
+
+const activitiesQuery = `*[_id == "activitiesPage"][0]{
+  introText,
+  introImage{${imageFields}},
+  activities[]{title, period, description, photos[]{${imageFields}}}
+}`;
+
 const newsQuery = `*[_type == "newsPost" && defined(title) && defined(slug.current) && defined(publishedOn)]
   | order(publishedOn desc, _createdAt desc) {
     title,
@@ -112,6 +132,18 @@ export async function getHomeContent(): Promise<HomeContent> {
 /** The school page document may not exist yet either. */
 export async function getSchoolContent(): Promise<SchoolContent> {
   return schoolContent(await query<RawSchoolPage | null>('la página La escuela', schoolQuery));
+}
+
+/** Optional document, like the ones above. */
+export async function getLevelsContent(): Promise<LevelsContent> {
+  return levelsContent(await query<RawLevelsPage | null>('la página Niveles', levelsQuery));
+}
+
+/** Optional document, like the ones above. */
+export async function getActivitiesContent(): Promise<ActivitiesContent> {
+  return activitiesContent(
+    await query<RawActivitiesPage | null>('la página Actividades', activitiesQuery),
+  );
 }
 
 /** Published news, newest first. */

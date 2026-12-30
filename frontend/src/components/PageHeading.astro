@@ -1,17 +1,25 @@
 ---
-import type { SanityImage } from '../../lib/format';
-import Star from '../home/Star.astro';
-import Pending from '../Pending.astro';
-import SanityPicture from '../SanityPicture.astro';
+import type { SanityImage } from '../lib/format';
+import Star from './home/Star.astro';
+import Pending from './Pending.astro';
+import SanityPicture from './SanityPicture.astro';
 
 interface Props {
+  title: string;
   paragraphs: string[];
   image: SanityImage | null;
   /** Background under the photo, the same as the section that follows. */
-  cream: boolean;
+  below: 'bg-white' | 'bg-cream';
+  /** Where each piece is filled in, for the notices of what is missing. */
+  introField: string;
+  imageField: string;
 }
 
-const { paragraphs, image, cream } = Astro.props;
+const { title, paragraphs, image, below, introField, imageField } = Astro.props;
+// A long single word has to fit the narrowest screens.
+const size = title.split(' ').some((word) => word.length > 9)
+  ? 'text-[clamp(2.75rem,14vw,9rem)]'
+  : 'text-[clamp(3.5rem,15vw,9rem)]';
 ---
 
 <div class="on-dark bg-primary relative overflow-hidden text-white">
@@ -26,9 +34,7 @@ const { paragraphs, image, cream } = Astro.props;
       image ? 'pb-28 lg:pb-44' : 'pb-16 lg:pb-24',
     ]}
   >
-    <h1 class="text-[clamp(3.5rem,15vw,9rem)] leading-[0.95] font-extrabold text-white">
-      La escuela
-    </h1>
+    <h1 class:list={[size, 'leading-[0.95] font-extrabold wrap-anywhere text-white']}>{title}</h1>
     {paragraphs.length > 0 && (
       <div class="mt-6 max-w-3xl space-y-4 text-xl wrap-break-word lg:text-3xl lg:leading-snug">
         {paragraphs.map((paragraph) => (
@@ -38,17 +44,10 @@ const { paragraphs, image, cream } = Astro.props;
     )}
   </div>
 </div>
-{paragraphs.length === 0 && (
-  <Pending what="falta la presentación." field="La escuela, pestaña Historia, campo Presentación" />
-)}
-{!image && (
-  <Pending
-    what="falta la foto principal."
-    field="La escuela, pestaña Historia, campo Foto principal"
-  />
-)}
+{paragraphs.length === 0 && <Pending what="falta la presentación." field={introField} />}
+{!image && <Pending what="falta la foto principal." field={imageField} />}
 {image && (
-  <div class:list={['overflow-x-clip pb-16 lg:pb-24', cream ? 'bg-cream' : 'bg-white']}>
+  <div class:list={['overflow-x-clip pb-16 lg:pb-24', below]}>
     <div class="relative mx-auto -mt-20 max-w-6xl px-4 sm:px-8 lg:-mt-32">
       <div
         aria-hidden="true"

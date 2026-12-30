@@ -1,0 +1,28 @@
+---
+interface Props {
+  links: { id: string; title: string }[];
+}
+
+const { links } = Astro.props;
+---
+
+<nav id="indice-actividades" aria-label="Índice de actividades" class="bg-cream">
+  <ul class="mx-auto flex max-w-6xl flex-wrap justify-center gap-3 px-4 pt-4 sm:px-8">
+    {links.map(({ id, title }) => (
+      <li class="max-w-full">
+        <a href={`#${id}`} class="button button-secondary max-w-full wrap-anywhere">
+          {title}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+{/* Smooth jumps, only on this page and only for those who do not ask for less motion. */}
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(#indice-actividades) {
+      scroll-behavior: smooth;
+    }
+  }
+</style>

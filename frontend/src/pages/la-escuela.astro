@@ -1,7 +1,7 @@
 ---
 import Visit from '../components/home/Visit.astro';
-import Heading from '../components/school/Heading.astro';
 import History from '../components/school/History.astro';
+import PageHeading from '../components/PageHeading.astro';
 import Methods from '../components/school/Methods.astro';
 import Philosophy from '../components/school/Philosophy.astro';
 import Tribute from '../components/school/Tribute.astro';
@@ -36,10 +36,13 @@ const goldMeetsGold =
 ---
 
 <BaseLayout title="La escuela" description={description} noindex={!hasSchoolContent(school)}>
-  <Heading
+  <PageHeading
+    title="La escuela"
     paragraphs={school.introParagraphs}
     image={school.introImage}
-    cream={school.milestones.length > 0}
+    below={school.milestones.length > 0 ? 'bg-cream' : 'bg-white'}
+    introField="La escuela, pestaña Historia, campo Presentación"
+    imageField="La escuela, pestaña Historia, campo Foto principal"
   />
   <History milestones={school.milestones} />
   <Tribute

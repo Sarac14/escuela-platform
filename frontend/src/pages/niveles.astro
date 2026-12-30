@@ -1,0 +1,31 @@
+---
+import Visit from '../components/home/Visit.astro';
+import LevelBlocks from '../components/levels/LevelBlocks.astro';
+import Supports from '../components/levels/Supports.astro';
+import PageHeading from '../components/PageHeading.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { hasContent, pageLevels, truncateWords } from '../lib/format';
+import { getHomeContent, getLevelsContent, getSiteSettings } from '../lib/sanity';
+
+const [settings, home, page] = await Promise.all([
+  getSiteSettings(),
+  getHomeContent(),
+  getLevelsContent(),
+]);
+const description = truncateWords(page.introParagraphs.join(' ')) || `Niveles: ${settings.name}.`;
+const levels = pageLevels(page.levels, home.levels);
+---
+
+<BaseLayout title="Niveles" description={description} noindex={!hasContent({ ...page, levels })}>
+  <PageHeading
+    title="Niveles"
+    paragraphs={page.introParagraphs}
+    image={page.introImage}
+    below="bg-white"
+    introField="Niveles, pestaña Presentación"
+    imageField="Niveles, pestaña Presentación"
+  />
+  <LevelBlocks levels={levels} own={page.levels.length > 0} />
+  <Supports paragraphs={page.supportParagraphs} supports={page.supports} />
+  <Visit settings={settings} paragraphs={home.admissionsParagraphs} />
+</BaseLayout>

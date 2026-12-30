@@ -1,0 +1,36 @@
+---
+import ActivityBands from '../components/activities/ActivityBands.astro';
+import ActivityIndex from '../components/activities/ActivityIndex.astro';
+import Visit from '../components/home/Visit.astro';
+import PageHeading from '../components/PageHeading.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { anchorIds, hasContent, truncateWords } from '../lib/format';
+import { getActivitiesContent, getHomeContent, getSiteSettings } from '../lib/sanity';
+
+const [settings, home, page] = await Promise.all([
+  getSiteSettings(),
+  getHomeContent(),
+  getActivitiesContent(),
+]);
+const description =
+  truncateWords(page.introParagraphs.join(' ')) || `Actividades: ${settings.name}.`;
+const ids = anchorIds(page.activities.map((activity) => activity.title));
+---
+
+<BaseLayout title="Actividades" description={description} noindex={!hasContent(page)}>
+  <PageHeading
+    title="Actividades"
+    paragraphs={page.introParagraphs}
+    image={page.introImage}
+    below="bg-cream"
+    introField="Actividades, pestaña Presentación"
+    imageField="Actividades, pestaña Presentación"
+  />
+  {page.activities.length > 1 && (
+    <ActivityIndex
+      links={page.activities.map(({ title }, index) => ({ id: ids[index]!, title }))}
+    />
+  )}
+  <ActivityBands activities={page.activities} ids={ids} />
+  <Visit settings={settings} paragraphs={home.admissionsParagraphs} />
+</BaseLayout>
