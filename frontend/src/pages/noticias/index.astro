@@ -1,54 +1,37 @@
 ---
-import SanityPicture from '../../components/SanityPicture.astro';
+import FeaturedNews from '../../components/news/FeaturedNews.astro';
+import NewsCards from '../../components/news/NewsCards.astro';
+import NewsEmpty from '../../components/news/NewsEmpty.astro';
+import PageHeading from '../../components/PageHeading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { formatLongDate } from '../../lib/format';
 import { getNewsPosts, getSiteSettings } from '../../lib/sanity';
 
-const { name } = await getSiteSettings();
-const posts = await getNewsPosts();
+const { name, instagramUrl } = await getSiteSettings();
+const [featured, ...others] = await getNewsPosts();
 ---
 
-<BaseLayout title="Noticias" description={`Noticias de la ${name}.`} noindex={posts.length === 0}>
-  <div class="mx-auto w-full max-w-4xl px-4 py-12 sm:px-8 xl:py-20">
-    <h1 class="text-3xl font-bold sm:text-4xl">Noticias</h1>
-
-    {posts.length === 0 ? (
-      <p class="mt-4 text-lg">Todavía no hay noticias publicadas.</p>
-    ) : (
-      <ul class="divide-primary/20 mt-4 divide-y">
-        {posts.map((post, index) => (
-          <li class="py-8">
-            {/* Reversed on small screens so the image sits above the text. */}
-            <article class="flex flex-col-reverse gap-4 md:flex-row md:items-start md:gap-8">
-              <div class="min-w-0 flex-1 wrap-break-word">
-                <h2 class="text-2xl font-bold">
-                  <a
-                    href={`/noticias/${post.slug}`}
-                    class="inline-flex min-h-11 items-center rounded-sm underline-offset-4 hover:underline"
-                  >
-                    {post.title}
-                  </a>
-                </h2>
-                <p>
-                  <time datetime={post.publishedOn}>{formatLongDate(post.publishedOn)}</time>
-                </p>
-                {post.excerpt && <p class="mt-3 text-lg">{post.excerpt}</p>}
-              </div>
-
-              {post.image && (
-                <SanityPicture
-                  image={post.image}
-                  ratio={4 / 3}
-                  widths={[320, 480, 640, 960]}
-                  sizes="(min-width: 48rem) 18rem, (min-width: 40rem) calc(100vw - 4rem), calc(100vw - 2rem)"
-                  priority={index === 0}
-                  class="w-full md:w-72 md:shrink-0"
-                />
-              )}
-            </article>
-          </li>
-        ))}
-      </ul>
-    )}
-  </div>
+<BaseLayout title="Noticias" description={`Noticias de la ${name}.`} noindex={!featured}>
+  <PageHeading title="Noticias" paragraphs={[]} image={null} below="bg-white" />
+  {!featured ? (
+    <NewsEmpty instagramUrl={instagramUrl} />
+  ) : (
+    <>
+      <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-8 lg:py-20">
+        <FeaturedNews post={featured} />
+      </div>
+      {others.length > 0 && (
+        <section aria-labelledby="mas-noticias" class="bg-cream">
+          <div class="mx-auto max-w-6xl px-4 py-16 sm:px-8 lg:py-24">
+            <h2
+              id="mas-noticias"
+              class="text-primary-dark mb-10 text-4xl leading-[1.08] font-extrabold lg:text-[3.25rem]"
+            >
+              Más noticias
+            </h2>
+            <NewsCards posts={others} />
+          </div>
+        </section>
+      )}
+    </>
+  )}
 </BaseLayout>

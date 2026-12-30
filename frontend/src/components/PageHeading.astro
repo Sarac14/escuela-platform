@@ -11,8 +11,9 @@ interface Props {
   /** Background under the photo, the same as the section that follows. */
   below: 'bg-white' | 'bg-cream';
   /** Where each piece is filled in, for the notices of what is missing. */
-  introField: string;
-  imageField: string;
+  /** Left out when the page has no such field in Sanity, so no notice asks for it. */
+  introField?: string;
+  imageField?: string;
 }
 
 const { title, paragraphs, image, below, introField, imageField } = Astro.props;
@@ -44,8 +45,8 @@ const size = title.split(' ').some((word) => word.length > 9)
     )}
   </div>
 </div>
-{paragraphs.length === 0 && <Pending what="falta la presentación." field={introField} />}
-{!image && <Pending what="falta la foto principal." field={imageField} />}
+{paragraphs.length === 0 && introField && <Pending what="falta la presentación." field={introField} />}
+{!image && imageField && <Pending what="falta la foto principal." field={imageField} />}
 {image && (
   <div class:list={['overflow-x-clip pb-16 lg:pb-24', below]}>
     <div class="relative mx-auto -mt-20 max-w-6xl px-4 sm:px-8 lg:-mt-32">

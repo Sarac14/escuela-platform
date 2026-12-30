@@ -1,4 +1,6 @@
 ---
+import Star from '../../components/home/Star.astro';
+import NewsCards from '../../components/news/NewsCards.astro';
 import SanityPicture from '../../components/SanityPicture.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { croppedSize, formatLongDate, portableTextToHtml } from '../../lib/format';
@@ -6,49 +8,101 @@ import { getNewsPosts, getSiteSettings, type NewsPost } from '../../lib/sanity';
 
 export async function getStaticPaths() {
   const posts = await getNewsPosts();
-  return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post, more: posts.filter(({ slug }) => slug !== post.slug).slice(0, 3) },
+  }));
 }
 
 interface Props {
   post: NewsPost;
+  more: NewsPost[];
 }
 
-const { post } = Astro.props;
+const { post, more } = Astro.props;
 const { name } = await getSiteSettings();
 const description = post.excerpt || `${post.title}. ${name}.`;
 const size = post.image && croppedSize(post.image.asset._ref, post.image.crop);
-const ratio = size ? size.width / size.height : 1;
+const wide = size ? size.width > size.height : false;
 ---
 
 <BaseLayout title={post.title} description={description}>
-  <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-8 xl:py-20">
-    <article class="mx-auto max-w-[60ch] text-lg wrap-break-word">
-      <h1 class="text-3xl leading-tight font-bold sm:text-4xl">{post.title}</h1>
-      <p class="mt-3 text-base">
-        <time datetime={post.publishedOn}>{formatLongDate(post.publishedOn)}</time>
-      </p>
-
-      {post.image && (
-        <SanityPicture
-          image={post.image}
-          widths={[400, 640, 960, 1280]}
-          sizes="(min-width: 48rem) 37rem, (min-width: 40rem) calc(100vw - 4rem), calc(100vw - 2rem)"
-          priority
-          class={
-            ratio < 1 ? 'mx-auto mt-6 w-full md:max-w-[calc(80vh*var(--ratio))]' : 'mt-6 w-full'
-          }
-          style={`--ratio: ${ratio}`}
-        />
-      )}
-
-      <div class="news-body mt-6" set:html={portableTextToHtml(post.body)} />
-
-      <a
-        href="/noticias"
-        class="text-link mt-8 inline-flex min-h-11 items-center font-semibold underline"
+  <article>
+    <div class="on-dark bg-primary relative overflow-hidden text-white">
+      <div
+        aria-hidden="true"
+        class="border-primary-dark pointer-events-none absolute -top-32 -right-28 size-80 rounded-full border-[2.5rem] lg:size-[34rem] lg:border-[4rem]"
+      />
+      <Star class="text-gold absolute top-4 right-5 size-10 rotate-12 lg:top-14 lg:right-[10%] lg:size-20" />
+      <div
+        class:list={[
+          'relative mx-auto max-w-5xl px-4 pt-8 sm:px-8 lg:pt-12',
+          post.image ? 'pb-28 lg:pb-40' : 'pb-14 lg:pb-20',
+        ]}
       >
-        Todas las noticias
-      </a>
-    </article>
-  </div>
+        <a
+          href="/noticias"
+          class="inline-flex min-h-11 items-center rounded-sm font-semibold underline underline-offset-4"
+        >
+          Todas las noticias
+        </a>
+        <h1 class="mt-6 text-[clamp(2.25rem,1rem+5vw,4.5rem)] leading-[1.05] font-extrabold hyphens-auto text-white wrap-anywhere">
+          {post.title}
+        </h1>
+        <p class="font-display mt-5 text-xl font-bold lg:text-2xl">
+          <time datetime={post.publishedOn}>{formatLongDate(post.publishedOn)}</time>
+        </p>
+      </div>
+    </div>
+
+    {post.image && (
+      <div class="relative mx-auto -mt-20 max-w-5xl px-4 sm:px-8 lg:-mt-28">
+        {/* Whole, never cut. An upright photo gets a narrower frame. */}
+        <div
+          class:list={[
+            'relative mx-auto overflow-hidden rounded-3xl lg:rounded-[2.5rem]',
+            !wide && 'max-w-[30rem]',
+          ]}
+        >
+          <SanityPicture
+            image={post.image}
+            widths={[400, 640, 960, 1280, 1920]}
+            sizes={
+              wide
+                ? '(min-width: 64rem) 60rem, calc(100vw - 2rem)'
+                : '(min-width: 32rem) 30rem, calc(100vw - 2rem)'
+            }
+            priority
+            class="w-full"
+          />
+        </div>
+      </div>
+    )}
+
+    <div class="mx-auto max-w-[calc(65ch+4rem)] px-4 py-12 text-lg wrap-break-word sm:px-8 lg:py-20 lg:text-xl">
+      {post.excerpt && (
+        <p class="font-display text-primary-dark border-accent mb-8 border-l-8 pl-5 text-2xl leading-snug font-bold lg:text-3xl">
+          {post.excerpt}
+        </p>
+      )}
+      <div
+        class:list={['news-body', !post.excerpt && 'news-body-lede']}
+        set:html={portableTextToHtml(post.body)}
+      />
+    </div>
+  </article>
+
+  {more.length > 0 && (
+    <section aria-labelledby="mas-noticias" class="bg-cream">
+      <div class="mx-auto max-w-6xl px-4 py-16 sm:px-8 lg:py-24">
+        <h2
+          id="mas-noticias"
+          class="text-primary-dark mb-10 text-4xl leading-[1.08] font-extrabold lg:text-[3.25rem]"
+        >
+          Más noticias
+        </h2>
+        <NewsCards posts={more} />
+      </div>
+    </section>
+  )}
 </BaseLayout>

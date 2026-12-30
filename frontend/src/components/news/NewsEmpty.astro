@@ -1,0 +1,40 @@
+---
+import { webUrl } from '../../lib/format';
+import Star from '../home/Star.astro';
+import Pending from '../Pending.astro';
+
+interface Props {
+  instagramUrl?: string | undefined;
+}
+
+const instagram = webUrl(Astro.props.instagramUrl);
+---
+
+<Pending what="todavía no hay noticias." field="Noticias (publica al menos una)" />
+<div class="bg-cream relative flex-1 overflow-hidden">
+  <div aria-hidden="true">
+    <div class="border-accent absolute -bottom-24 -left-24 size-64 rounded-full border-[2rem] lg:size-96 lg:border-[3rem]" />
+    <div class="border-gold absolute -top-20 -right-20 size-48 rounded-full border-[1.75rem] lg:size-72 lg:border-[2.5rem]" />
+  </div>
+  <div class="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-8 lg:py-32">
+    <div
+      aria-hidden="true"
+      class="bg-primary mx-auto flex size-28 items-center justify-center rounded-full lg:size-36"
+    >
+      <Star class="text-gold size-20 rotate-12 lg:size-24" />
+    </div>
+    <h2 class="text-primary-dark mt-8 text-[clamp(2rem,1rem+4vw,3.5rem)] leading-[1.1] font-extrabold">
+      Pronto publicaremos aquí las novedades de la escuela.
+    </h2>
+    <div class="mt-10 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
+      <a href="/actividades" class="button button-primary">
+        Ver actividades
+      </a>
+      {instagram && (
+        <a href={instagram} class="button button-secondary">
+          Síguenos en Instagram
+        </a>
+      )}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,49 @@
+---
+import { formatLongDate } from '../../lib/format';
+import type { NewsPost } from '../../lib/sanity';
+import NewsCover from './NewsCover.astro';
+
+interface Props {
+  posts: NewsPost[];
+}
+
+const { posts } = Astro.props;
+const count = posts.length;
+// One, two or four cards in halves; otherwise thirds. A last row that is short stays centred.
+const width =
+  count === 1
+    ? 'max-w-xl'
+    : count === 2 || count === 4
+      ? 'sm:w-[calc(50%-0.75rem)]'
+      : 'sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]';
+---
+
+<ul class="flex flex-wrap justify-center gap-6">
+  {posts.map(({ title, slug, publishedOn, image, excerpt }, position) => (
+    <li class:list={['flex w-full min-w-0', width]}>
+      <article class="has-[a:focus-visible]:outline-link relative flex w-full min-w-0 flex-col overflow-hidden rounded-3xl bg-white has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4">
+        <NewsCover
+          image={image}
+          ratio={3 / 2}
+          position={position}
+          sizes="(min-width: 40rem) 36rem, calc(100vw - 2rem)"
+          class="aspect-[3/2] w-full"
+        />
+        <div class="border-accent flex-1 border-t-8 p-5 wrap-break-word sm:p-6">
+          <p class="font-display text-primary text-lg font-bold">
+            <time datetime={publishedOn}>{formatLongDate(publishedOn)}</time>
+          </p>
+          <h3 class="mt-1 text-2xl leading-[1.15] font-bold hyphens-auto wrap-anywhere lg:text-3xl">
+            <a
+              href={`/noticias/${slug}`}
+              class="underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:outline-none"
+            >
+              {title}
+            </a>
+          </h3>
+          {excerpt && <p class="mt-3 text-lg">{excerpt}</p>}
+        </div>
+      </article>
+    </li>
+  ))}
+</ul>

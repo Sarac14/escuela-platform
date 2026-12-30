@@ -1,0 +1,48 @@
+---
+import type { SanityImage } from '../../lib/sanity';
+import Star from '../home/Star.astro';
+import SanityPicture from '../SanityPicture.astro';
+
+interface Props {
+  image: SanityImage | null;
+  /** Width divided by height of the crop asked to Sanity. */
+  ratio: number;
+  sizes: string;
+  /** Picks the colour of the panel that stands in for a missing photo. */
+  position?: number;
+  priority?: boolean;
+  class: string;
+}
+
+const { image, ratio, sizes, position = 0, priority = false, class: className } = Astro.props;
+
+// Literal class names, so that Tailwind finds them.
+const tones = [
+  { panel: 'bg-accent', ring: 'border-white', star: 'text-white' },
+  { panel: 'bg-primary', ring: 'border-primary-dark', star: 'text-gold' },
+  { panel: 'bg-accent-sky', ring: 'border-white', star: 'text-primary-dark' },
+];
+const tone = tones[position % tones.length]!;
+---
+
+<div class:list={['relative overflow-hidden', !image && tone.panel, className]}>
+  {image ? (
+    <SanityPicture
+      image={image}
+      ratio={ratio}
+      widths={[320, 480, 640, 960, 1280, 1600]}
+      sizes={sizes}
+      priority={priority}
+      fill
+      class="absolute inset-0"
+    />
+  ) : (
+    <div aria-hidden="true">
+      <div
+        class:list={['absolute -top-16 -right-12 size-48 rounded-full border-[1.75rem]', tone.ring]}
+      />
+      <Star class={`absolute top-1/2 left-1/2 size-24 -translate-1/2 rotate-12 ${tone.star}`} />
+      <Star class={`absolute bottom-4 left-5 size-10 -rotate-12 ${tone.star}`} />
+    </div>
+  )}
+</div>

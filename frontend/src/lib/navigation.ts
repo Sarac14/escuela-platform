@@ -9,7 +9,6 @@ export const navItems: readonly NavItem[] = [
   { label: 'Niveles', href: '/niveles' },
   { label: 'Actividades', href: '/actividades' },
   { label: 'Noticias', href: '/noticias' },
-  { label: 'Galería', href: '/galeria' },
   { label: 'Admisiones', href: '/admisiones' },
   { label: 'Contacto', href: '/contacto' },
 ];
