@@ -5,9 +5,14 @@ import NewsCover from './NewsCover.astro';
 
 interface Props {
   post: NewsPost;
+  /** Level of the title, below the heading that comes before it. */
+  heading?: 'h2' | 'h3';
+  /** Only where it is the first photo that is seen. */
+  priority?: boolean;
 }
 
-const { title, slug, publishedOn, image, excerpt } = Astro.props.post;
+const { post, heading: Heading = 'h2', priority = true } = Astro.props;
+const { title, slug, publishedOn, image, excerpt } = post;
 ---
 
 {/* The link of the title is stretched over the whole card, which shows its focus. */}
@@ -16,21 +21,21 @@ const { title, slug, publishedOn, image, excerpt } = Astro.props.post;
     image={image}
     ratio={4 / 3}
     sizes="(min-width: 72rem) 41rem, (min-width: 64rem) 60vw, calc(100vw - 2rem)"
-    priority
+    priority={priority}
     class="aspect-[4/3] min-w-0 lg:aspect-auto lg:min-h-[28rem]"
   />
   <div class="bg-gold text-primary-dark flex min-w-0 flex-col justify-center p-6 wrap-break-word sm:p-10">
     <p class="font-display text-xl font-bold">
       <time datetime={publishedOn}>{formatLongDate(publishedOn)}</time>
     </p>
-    <h2 class="text-primary-dark mt-2 text-[clamp(2rem,1.25rem+2.5vw,3.25rem)] leading-[1.05] font-extrabold hyphens-auto wrap-anywhere">
+    <Heading class="text-primary-dark mt-2 text-[clamp(2rem,1.25rem+2.5vw,3.25rem)] leading-[1.05] font-extrabold hyphens-auto wrap-anywhere">
       <a
         href={`/noticias/${slug}`}
         class="underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:outline-none"
       >
         {title}
       </a>
-    </h2>
+    </Heading>
     {excerpt && <p class="mt-4 text-lg lg:text-xl">{excerpt}</p>}
     <span
       aria-hidden="true"
