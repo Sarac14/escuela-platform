@@ -1,0 +1,46 @@
+---
+import type { PageLevel, SectionTone } from '../../lib/format';
+import Star from '../home/Star.astro';
+import Pending from '../Pending.astro';
+
+interface Props {
+  levels: PageLevel[];
+  tone: SectionTone | undefined;
+}
+
+const { levels, tone } = Astro.props;
+// Literal class names, so that Tailwind finds them.
+const panels = ['bg-accent', 'bg-gold', 'bg-accent-sky'];
+---
+
+{levels.length === 0 && <Pending what="faltan los niveles." field="Niveles, pestaña Niveles" />}
+{levels.length > 0 && (
+  <section aria-labelledby="niveles" class:list={[tone]}>
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-8 lg:py-24">
+      <h2 id="niveles" class="text-4xl leading-[1.08] font-extrabold lg:text-[3.25rem]">
+        Niveles
+      </h2>
+      <ul class="mt-10 flex flex-wrap gap-4 lg:gap-6">
+        {levels.map(({ title, grades }, index) => (
+          <li
+            class:list={[
+              'text-primary-dark relative min-w-0 grow basis-full overflow-hidden rounded-[2rem] px-5 pt-20 pb-6 md:basis-[30%] lg:px-8 lg:pb-8',
+              panels[index % panels.length],
+            ]}
+          >
+            <Star class="absolute -top-4 -right-4 size-24 rotate-12 text-white" />
+            <h3 class="text-primary-dark text-3xl leading-[1.1] font-extrabold hyphens-auto wrap-anywhere lg:text-4xl">
+              {title}
+            </h3>
+            {grades && (
+              <p class="font-display mt-2 text-2xl leading-tight font-bold wrap-anywhere">{grades}</p>
+            )}
+          </li>
+        ))}
+      </ul>
+      <a href="/niveles" class="button button-primary mt-10">
+        Ver niveles
+      </a>
+    </div>
+  </section>
+)}

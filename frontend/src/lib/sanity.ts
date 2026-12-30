@@ -3,15 +3,18 @@ import { createImageUrlBuilder } from '@sanity/image-url';
 
 import {
   activitiesContent,
+  admissionsContent,
   homeContent,
   levelsContent,
   requireSiteSettings,
   schoolContent,
   type ActivitiesContent,
+  type AdmissionsContent,
   type HomeContent,
   type LevelsContent,
   type PortableTextBody,
   type RawActivitiesPage,
+  type RawAdmissionsPage,
   type RawHomePage,
   type RawLevelsPage,
   type RawSchoolPage,
@@ -94,6 +97,15 @@ const activitiesQuery = `*[_id == "activitiesPage"][0]{
   activities[]{title, period, description, photos[]{${imageFields}}}
 }`;
 
+const admissionsQuery = `*[_id == "admissionsPage"][0]{
+  introText,
+  introImage{${imageFields}},
+  dates[]{title, when},
+  steps[]{title, description},
+  requirements[]{title, items},
+  questions[]{question, answer}
+}`;
+
 const newsQuery = `*[_type == "newsPost" && defined(title) && defined(slug.current) && defined(publishedOn)]
   | order(publishedOn desc, _createdAt desc) {
     title,
@@ -143,6 +155,13 @@ export async function getLevelsContent(): Promise<LevelsContent> {
 export async function getActivitiesContent(): Promise<ActivitiesContent> {
   return activitiesContent(
     await query<RawActivitiesPage | null>('la página Actividades', activitiesQuery),
+  );
+}
+
+/** Optional document, like the ones above. */
+export async function getAdmissionsContent(): Promise<AdmissionsContent> {
+  return admissionsContent(
+    await query<RawAdmissionsPage | null>('la página Admisiones', admissionsQuery),
   );
 }
 

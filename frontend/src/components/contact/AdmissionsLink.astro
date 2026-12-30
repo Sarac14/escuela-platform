@@ -1,0 +1,21 @@
+---
+import Star from '../home/Star.astro';
+---
+
+<section aria-labelledby="contacto-admisiones" class="on-gold bg-gold text-primary-dark overflow-hidden">
+  <div class="mx-auto flex max-w-6xl flex-col items-start gap-10 px-4 py-16 sm:px-8 md:flex-row md:items-center md:justify-between lg:py-24">
+    <div class="min-w-0">
+      <h2 id="contacto-admisiones" class="text-primary-dark text-[clamp(2.5rem,1rem+6vw,4.5rem)] leading-none font-extrabold wrap-anywhere">
+        Admisiones
+      </h2>
+      <a href="/admisiones" class="button button-primary mt-8">
+        Información de admisiones
+      </a>
+    </div>
+    {/* Beside the text, never behind it. */}
+    <div aria-hidden="true" class="relative hidden size-64 shrink-0 md:block">
+      <div class="absolute inset-0 rounded-full border-[2.5rem] border-white" />
+      <Star class="text-primary absolute inset-16 size-32 rotate-12" />
+    </div>
+  </div>
+</section>

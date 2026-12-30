@@ -1,0 +1,88 @@
+---
+import { telHref, whatsappHref, type SiteSettings } from '../../lib/format';
+import Pending from '../Pending.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  settings: SiteSettings;
+}
+
+const { phone, whatsapp, email } = Astro.props.settings;
+
+// Literal class names, so that Tailwind finds them.
+const channels = [
+  {
+    icon: 'whatsapp' as const,
+    label: 'WhatsApp',
+    value: whatsapp,
+    href: whatsappHref(whatsapp),
+    missing: 'falta el WhatsApp.',
+    panel: 'bg-accent text-primary-dark',
+    title: 'text-primary-dark',
+    circle: 'bg-white text-primary',
+  },
+  {
+    icon: 'phone' as const,
+    label: 'Teléfono',
+    value: phone,
+    href: telHref(phone),
+    missing: 'falta el teléfono.',
+    panel: 'bg-gold text-primary-dark',
+    title: 'text-primary-dark',
+    circle: 'bg-white text-primary',
+  },
+  {
+    icon: 'mail' as const,
+    label: 'Correo',
+    value: email,
+    href: email && `mailto:${email}`,
+    missing: 'falta el correo.',
+    panel: 'bg-primary text-white',
+    title: 'text-white',
+    circle: 'bg-gold text-primary-dark',
+  },
+];
+const shown = channels.filter((channel) => channel.href);
+---
+
+{channels
+  .filter((channel) => !channel.href)
+  .map(({ label, missing }) => <Pending what={missing} field={`Datos de la escuela, ${label}`} />)}
+{shown.length > 0 && (
+  <section aria-labelledby="vias" class="bg-white">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-8 lg:py-24">
+      <h2 id="vias" class="text-4xl leading-[1.08] font-extrabold lg:text-[3.25rem]">
+        Habla con nosotros
+      </h2>
+      <ul class="mt-10 grid gap-4 md:grid-cols-2 lg:gap-6">
+        {shown.map(({ icon, label, value, href, panel, title, circle }) => {
+          // An address that is too long breaks after the @ before anywhere else.
+          const [user, domain] = icon === 'mail' ? value!.split('@') : [value];
+          return (
+            <li class="min-w-0 md:odd:last:col-span-2">
+              <a
+                href={href}
+                class:list={[
+                  'group flex h-full min-h-44 flex-col items-start gap-6 rounded-[2rem] p-6 lg:p-10',
+                  panel,
+                ]}
+              >
+                <span class:list={['flex size-20 items-center justify-center rounded-full', circle]}>
+                  <Icon name={icon} class="size-10" />
+                </span>
+                <div class="w-full min-w-0">
+                  <h3 class:list={['text-4xl leading-[1.05] font-extrabold lg:text-5xl', title]}>
+                    {label}
+                  </h3>
+                  <span class="mt-2 block text-xl font-semibold wrap-anywhere underline-offset-4 group-hover:underline lg:text-2xl">
+                    {user}{domain && <Fragment>@<wbr />{domain}</Fragment>}
+                  </span>
+                </div>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+)}

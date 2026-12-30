@@ -3,10 +3,13 @@ import { test } from 'node:test';
 
 import {
   activitiesContent,
+  admissionsContent,
+  admissionsIntro,
   anchorIds,
   croppedSize,
   formatLongDate,
   hasSchoolContent,
+  hasContactWay,
   hasContent,
   homeContent,
   levelsContent,
@@ -18,6 +21,7 @@ import {
   requireSiteSettings,
   schoolContent,
   schoolValues,
+  sectionTones,
   srcsetWidths,
   splitParagraphs,
   telHref,
@@ -475,4 +479,103 @@ test('every number of photos fills whole rows of the mosaic', () => {
     if (count >= 5) assert.ok(new Set(rows).size > 1);
   }
   assert.deepEqual(mosaicRows(0), []);
+});
+
+test('admissions without a document are empty', () => {
+  const content = admissionsContent(null);
+  assert.deepEqual(content, {
+    introParagraphs: [],
+    introImage: null,
+    dates: [],
+    steps: [],
+    requirements: [],
+    questions: [],
+  });
+  assert.equal(hasContent(content), false);
+});
+
+test('complete admissions are cleaned up', () => {
+  assert.deepEqual(
+    admissionsContent({
+      introText: 'a\nb',
+      introImage: photo,
+      dates: [{ title: ' Inscripción ', when: ' Agosto ' }],
+      steps: [{ title: ' Visita ', description: 'c\nd' }],
+      requirements: [{ title: ' Documentos ', items: [' Uno ', 'Dos'] }],
+      questions: [{ question: ' ¿Cómo? ', answer: 'e\nf' }],
+    }),
+    {
+      introParagraphs: ['a', 'b'],
+      introImage: photo,
+      dates: [{ title: 'Inscripción', when: 'Agosto' }],
+      steps: [{ title: 'Visita', description: ['c', 'd'] }],
+      requirements: [{ title: 'Documentos', items: ['Uno', 'Dos'] }],
+      questions: [{ question: '¿Cómo?', answer: ['e', 'f'] }],
+    },
+  );
+});
+
+test('incomplete admissions entries are dropped', () => {
+  const content = admissionsContent({
+    introImage: { alt: 'sin archivo' },
+    dates: [null, { title: 'Sin cuándo' }, { when: 'Agosto' }, { title: ' ', when: 'x' }],
+    steps: [null, { description: 'sin título' }, { title: 'Solo título' }],
+    requirements: [
+      null,
+      { title: 'Sin elementos' },
+      { title: 'Vacíos', items: [' ', null] },
+      { items: ['sin título'] },
+    ],
+    questions: [null, { question: '¿Sin respuesta?', answer: ' \n ' }, { answer: 'sola' }],
+  });
+  assert.deepEqual(content.dates, []);
+  assert.deepEqual(content.steps, [{ title: 'Solo título', description: [] }]);
+  assert.deepEqual(content.requirements, []);
+  assert.deepEqual(content.questions, []);
+  assert.equal(content.introImage, null);
+});
+
+test('the admissions intro falls back to the home page and then to a fixed text', () => {
+  assert.deepEqual(admissionsIntro(['propio'], ['portada']), ['propio']);
+  assert.deepEqual(admissionsIntro([], ['portada']), ['portada']);
+  assert.deepEqual(admissionsIntro([], []), [
+    'Escríbenos o llámanos y te explicamos cómo inscribir a tu hijo o hija.',
+  ]);
+});
+
+test('a WhatsApp link can open with a message', () => {
+  assert.equal(
+    whatsappHref('+1 (809) 555-0000', 'Hola, ¿qué tal?'),
+    'https://wa.me/18095550000?text=Hola%2C%20%C2%BFqu%C3%A9%20tal%3F',
+  );
+  assert.equal(whatsappHref('', 'Hola'), undefined);
+});
+
+test('a way of contact is anything a visitor can use', () => {
+  const name = 'Escuela';
+  assert.equal(hasContactWay({ name }), false);
+  assert.equal(hasContactWay({ name, openingHours: '8 a 4', phone: 'x', instagramUrl: 'no' }), false);
+  for (const way of [
+    { phone: '809' },
+    { whatsapp: '809' },
+    { email: 'a@b.do' },
+    { address: 'Calle' },
+    { instagramUrl: 'https://instagram.com/x' },
+    { facebookUrl: 'https://facebook.com/x' },
+  ]) {
+    assert.equal(hasContactWay({ name, ...way }), true);
+  }
+});
+
+test('visible sections never share a background with the next one', () => {
+  const tones = sectionTones([true, false, true, true, true, false, true]);
+  assert.deepEqual(tones, [
+    'bg-white',
+    undefined,
+    'bg-cream',
+    'bg-surface',
+    'bg-white',
+    undefined,
+    'bg-cream',
+  ]);
 });

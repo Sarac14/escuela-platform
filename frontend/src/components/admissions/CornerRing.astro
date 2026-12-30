@@ -1,0 +1,16 @@
+---
+interface Props {
+  /** Color of the ring. */
+  class: string;
+}
+---
+
+{/* It ends above the padding of the section, so no text ever sits on it. */}
+<div
+  aria-hidden="true"
+  class:list={[
+    'pointer-events-none absolute -top-20 -right-20 size-32 rounded-full border-[1.25rem] lg:-top-28 lg:-right-20 lg:size-48 lg:border-[1.75rem]',
+    Astro.props.class,
+  ]}
+>
+</div>

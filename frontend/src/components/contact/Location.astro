@@ -1,0 +1,60 @@
+---
+import { mapSearchUrl, type SiteSettings } from '../../lib/format';
+import Star from '../home/Star.astro';
+import Pending from '../Pending.astro';
+
+interface Props {
+  settings: SiteSettings;
+}
+
+const { name, address, openingHours } = Astro.props.settings;
+const map = mapSearchUrl(name, address);
+---
+
+{!address && <Pending what="falta la dirección." field="Datos de la escuela, Dirección" />}
+{!openingHours && <Pending what="falta el horario." field="Datos de la escuela, Horario" />}
+{(address || openingHours) && (
+  <section aria-labelledby="visita" class="overflow-hidden bg-cream">
+    <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-24">
+      <div class="text-primary-dark min-w-0 wrap-break-word">
+        <h2 id="visita" class="text-primary-dark text-4xl leading-[1.08] font-extrabold lg:text-[3.25rem]">
+          Visítanos
+        </h2>
+        <dl class="mt-8 space-y-6">
+          {address && (
+            <div class="border-accent border-t-4 pt-4">
+              <dt class="font-semibold">Dirección</dt>
+              <dd class="font-display mt-1 text-balance text-2xl leading-snug font-bold lg:text-3xl">{address}</dd>
+            </div>
+          )}
+          {openingHours && (
+            <div class="border-gold border-t-4 pt-4">
+              <dt class="font-semibold">Horario</dt>
+              <dd class="font-display mt-1 text-balance text-2xl leading-snug font-bold lg:text-3xl">{openingHours}</dd>
+            </div>
+          )}
+        </dl>
+        {map && (
+          <a href={map} class="button button-primary mt-8">
+            Cómo llegar
+          </a>
+        )}
+      </div>
+
+      {/* Only an illustration with the shapes of the brand: it is not a map. */}
+      <div
+        aria-hidden="true"
+        class="bg-primary relative mx-auto aspect-[4/3] w-full max-w-[34rem] overflow-hidden rounded-[2.5rem]"
+      >
+        <div class="border-accent absolute -top-[20%] -left-[15%] aspect-square w-[55%] rounded-full border-[1.5rem] lg:border-[2.5rem]" />
+        <div class="bg-gold absolute bottom-0 left-1/2 h-[72%] w-[46%] -translate-x-1/2 rounded-t-full" />
+        <div class="bg-cream absolute bottom-0 left-1/2 h-[52%] w-[28%] -translate-x-1/2 rounded-t-full" />
+        <div class="bg-accent-sky absolute -right-[10%] -bottom-[25%] aspect-square w-[38%] rounded-full" />
+        <div class="bg-accent absolute -bottom-[25%] -left-[10%] aspect-square w-[38%] rounded-full" />
+        <Star class="absolute top-[10%] right-[10%] w-[18%] rotate-12 text-white" />
+        <Star class="text-gold absolute top-[36%] left-[10%] w-[10%] -rotate-12" />
+        <Star class="text-primary absolute top-[42%] left-[44%] w-[12%]" />
+      </div>
+    </div>
+  </section>
+)}

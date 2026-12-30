@@ -1,0 +1,62 @@
+---
+import AdmissionsContact from '../components/admissions/AdmissionsContact.astro';
+import Dates from '../components/admissions/Dates.astro';
+import LevelList from '../components/admissions/LevelList.astro';
+import Questions from '../components/admissions/Questions.astro';
+import Requirements from '../components/admissions/Requirements.astro';
+import Steps from '../components/admissions/Steps.astro';
+import PageHeading from '../components/PageHeading.astro';
+import Pending from '../components/Pending.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  admissionsIntro,
+  hasContactWay,
+  pageLevels,
+  sectionTones,
+  truncateWords,
+} from '../lib/format';
+import {
+  getAdmissionsContent,
+  getHomeContent,
+  getLevelsContent,
+  getSiteSettings,
+} from '../lib/sanity';
+
+const [settings, home, levelsPage, page] = await Promise.all([
+  getSiteSettings(),
+  getHomeContent(),
+  getLevelsContent(),
+  getAdmissionsContent(),
+]);
+const intro = admissionsIntro(page.introParagraphs, home.admissionsParagraphs);
+const levels = pageLevels(levelsPage.levels, home.levels);
+const [datesTone, stepsTone, requirementsTone, questionsTone, levelsTone] = sectionTones(
+  [page.dates, page.steps, page.requirements, page.questions, levels].map(
+    (list) => list.length > 0,
+  ),
+);
+---
+
+<BaseLayout
+  title="Admisiones"
+  description={truncateWords(intro.join(' '))}
+  noindex={!hasContactWay(settings)}
+>
+  <PageHeading
+    title="Admisiones"
+    paragraphs={intro}
+    image={page.introImage}
+    below="bg-white"
+    imageField="Admisiones, Foto principal"
+    clearRing
+  />
+  {page.introParagraphs.length === 0 && (
+    <Pending what="falta la presentación propia." field="Admisiones, Presentación" />
+  )}
+  <Dates dates={page.dates} tone={datesTone} />
+  <Steps steps={page.steps} tone={stepsTone} />
+  <Requirements groups={page.requirements} tone={requirementsTone} />
+  <Questions questions={page.questions} tone={questionsTone} />
+  <LevelList levels={levels} tone={levelsTone} />
+  <AdmissionsContact settings={settings} />
+</BaseLayout>

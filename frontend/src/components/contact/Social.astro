@@ -1,0 +1,43 @@
+---
+import { webUrl, type SiteSettings } from '../../lib/format';
+import Star from '../home/Star.astro';
+import Pending from '../Pending.astro';
+import Wave from '../Wave.astro';
+
+interface Props {
+  settings: SiteSettings;
+}
+
+const { instagramUrl, facebookUrl } = Astro.props.settings;
+const networks = [
+  { label: 'Instagram', href: webUrl(instagramUrl) },
+  { label: 'Facebook', href: webUrl(facebookUrl) },
+];
+const links = networks.filter((network) => network.href);
+---
+
+{networks
+  .filter((network) => !network.href)
+  .map(({ label }) => <Pending what={`falta ${label}.`} field={`Datos de la escuela, ${label}`} />)}
+{links.length > 0 && (
+  <section aria-labelledby="redes" class="on-dark bg-primary-dark relative text-white">
+    <Wave edge="top" />
+    <div class="mx-auto flex max-w-6xl flex-col items-center gap-8 px-4 py-16 text-center sm:px-8 lg:py-20">
+      <Star class="text-gold size-16 rotate-12" />
+      <h2 id="redes" class="text-4xl leading-[1.08] font-extrabold text-white lg:text-[3.25rem]">
+        Síguenos
+      </h2>
+      <ul class="flex w-full flex-col justify-center gap-4 sm:flex-row">
+        {links.map(({ label, href }) => (
+          <li>
+            <a href={href} class="button button-inverse w-full min-w-52 text-xl">
+              {label}
+              <span class="sr-only"> de la escuela</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <Wave edge="bottom" />
+  </section>
+)}

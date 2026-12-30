@@ -1,0 +1,52 @@
+---
+import { mapSearchUrl, telHref, whatsappHref, type SiteSettings } from '../../lib/format';
+import Pending from '../Pending.astro';
+import CornerRing from './CornerRing.astro';
+
+interface Props {
+  settings: SiteSettings;
+}
+
+const { name, phone, whatsapp, openingHours, address } = Astro.props.settings;
+const chat = whatsappHref(whatsapp, 'Hola, quiero información sobre las admisiones.');
+const call = telHref(phone);
+const map = mapSearchUrl(name, address);
+---
+
+{!chat && <Pending what="falta el WhatsApp." field="Datos de la escuela, WhatsApp" />}
+{!call && <Pending what="falta el teléfono." field="Datos de la escuela, Teléfono" />}
+{!openingHours && <Pending what="falta el horario." field="Datos de la escuela, Horario" />}
+{!map && <Pending what="falta la dirección." field="Datos de la escuela, Dirección" />}
+<section aria-labelledby="informate" class="on-gold bg-gold text-primary-dark relative overflow-hidden">
+  <CornerRing class="border-white" />
+  <div class="mx-auto max-w-6xl px-4 py-16 wrap-break-word sm:px-8 lg:py-24">
+    <h2 id="informate" class="text-primary-dark max-w-3xl text-4xl leading-[1.05] font-extrabold sm:text-5xl lg:text-6xl">
+      Contacto para admisiones
+    </h2>
+    {openingHours && (
+      <p class="mt-8 w-fit max-w-full rounded-3xl bg-white px-6 py-4 text-lg">
+        <span class="font-semibold">Horario:</span> {openingHours}
+      </p>
+    )}
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+      {chat && (
+        <a href={chat} class="button button-primary">
+          Escríbenos por WhatsApp
+        </a>
+      )}
+      {call && (
+        <a href={call} class="button button-primary">
+          Llamar al {phone}
+        </a>
+      )}
+      {map && (
+        <a href={map} class="button button-primary">
+          Cómo llegar
+        </a>
+      )}
+      <a href="/contacto" class="button button-secondary">
+        Ver contacto
+      </a>
+    </div>
+  </div>
+</section>

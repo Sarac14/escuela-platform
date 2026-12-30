@@ -1,0 +1,36 @@
+---
+import type { AdmissionDate, SectionTone } from '../../lib/format';
+import Star from '../home/Star.astro';
+import Pending from '../Pending.astro';
+import CornerRing from './CornerRing.astro';
+
+interface Props {
+  dates: AdmissionDate[];
+  tone: SectionTone | undefined;
+}
+
+const { dates, tone } = Astro.props;
+---
+
+{dates.length === 0 && <Pending what="faltan las fechas." field="Admisiones, Fechas" />}
+{dates.length > 0 && (
+  <section aria-labelledby="fechas" class:list={['relative overflow-hidden', tone]}>
+    <CornerRing class="border-accent" />
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-8 lg:py-24">
+      <h2 id="fechas" class="text-4xl leading-[1.08] font-extrabold lg:text-[3.25rem]">
+        Fechas
+      </h2>
+      <ul class="mt-10 flex flex-wrap gap-4 lg:gap-6">
+        {dates.map(({ title, when }) => (
+          <li class="bg-gold text-primary-dark relative min-w-0 grow basis-full overflow-hidden rounded-[2rem] px-5 pt-20 pb-6 md:basis-[45%] lg:px-8 lg:pb-8">
+            <Star class="absolute -top-4 -right-4 size-24 rotate-12 text-white" />
+            <h3 class="text-primary-dark text-2xl leading-tight font-bold wrap-anywhere">{title}</h3>
+            <p class="font-display mt-2 text-[clamp(2.25rem,1rem+6vw,4.5rem)] leading-[1.05] font-extrabold text-balance wrap-anywhere">
+              {when}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}

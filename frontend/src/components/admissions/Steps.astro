@@ -1,0 +1,54 @@
+---
+import type { Entry, SectionTone } from '../../lib/format';
+import Pending from '../Pending.astro';
+import CornerRing from './CornerRing.astro';
+
+interface Props {
+  steps: Entry[];
+  tone: SectionTone | undefined;
+}
+
+const { steps, tone } = Astro.props;
+// Literal class names, so that Tailwind finds them.
+const circles = ['bg-primary text-white', 'bg-gold text-primary-dark', 'bg-accent text-primary-dark'];
+---
+
+{steps.length === 0 && <Pending what="faltan los pasos." field="Admisiones, Pasos" />}
+{steps.length > 0 && (
+  <section aria-labelledby="pasos" class:list={['relative overflow-hidden', tone]}>
+    <CornerRing class="border-gold" />
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-8 lg:py-24">
+      <h2 id="pasos" class="text-4xl leading-[1.08] font-extrabold lg:text-[3.25rem]">
+        Pasos
+      </h2>
+      {/* The role keeps the list announced once its markers are replaced. */}
+      <ol role="list" class="mt-10">
+        {steps.map(({ title, description }, index) => (
+          <li class="group relative flex gap-4 pb-10 last:pb-0 sm:gap-8">
+            <div
+              aria-hidden="true"
+              class="bg-accent absolute top-0 bottom-0 left-[1.625rem] w-1 group-last:hidden lg:left-[2.875rem]"
+            />
+            <span
+              aria-hidden="true"
+              class:list={[
+                'font-display relative flex size-14 shrink-0 items-center justify-center rounded-full text-3xl font-extrabold lg:size-24 lg:text-6xl',
+                circles[index % circles.length],
+              ]}
+            >
+              {index + 1}
+            </span>
+            <div class="min-w-0 pt-2 wrap-break-word lg:pt-6">
+              <h3 class="text-primary-dark text-2xl leading-tight font-bold hyphens-auto wrap-anywhere lg:text-4xl">
+                {title}
+              </h3>
+              {description.map((paragraph) => (
+                <p class="mt-3 max-w-[60ch] text-lg">{paragraph}</p>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+)}

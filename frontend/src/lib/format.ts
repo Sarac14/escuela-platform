@@ -43,9 +43,13 @@ export function telHref(phone: string | null | undefined): string | undefined {
   return `tel:${phone?.trim().startsWith('+') ? '+' : ''}${digits}`;
 }
 
-export function whatsappHref(phone: string | null | undefined): string | undefined {
+export function whatsappHref(
+  phone: string | null | undefined,
+  message?: string,
+): string | undefined {
   const digits = digitsOf(phone);
-  return digits ? `https://wa.me/${digits}` : undefined;
+  if (!digits) return undefined;
+  return `https://wa.me/${digits}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
 }
 
 export function webUrl(value: string | null | undefined): string | undefined {
@@ -499,4 +503,91 @@ export function mosaicRows(count: number): number[] {
     [3, 4, 2, 3],
   ];
   return rows[count] ?? [];
+}
+
+export interface RawAdmissionsPage {
+  introText?: Text;
+  introImage?: RawImage<SanityImage>;
+  dates?: List<{ title?: Text; when?: Text }>;
+  steps?: List<RawEntry>;
+  requirements?: List<{ title?: Text; items?: List<string> }>;
+  questions?: List<{ question?: Text; answer?: Text }>;
+}
+
+export interface AdmissionDate {
+  title: string;
+  when: string;
+}
+
+export interface RequirementGroup {
+  title: string;
+  items: string[];
+}
+
+export interface Question {
+  question: string;
+  answer: string[];
+}
+
+export interface AdmissionsContent {
+  introParagraphs: string[];
+  introImage: SanityImage | null;
+  dates: AdmissionDate[];
+  steps: Entry[];
+  requirements: RequirementGroup[];
+  questions: Question[];
+}
+
+/** The admissions page is optional as a whole; an entry that is half written is left out. */
+export function admissionsContent(raw: RawAdmissionsPage | null): AdmissionsContent {
+  return {
+    introParagraphs: splitParagraphs(raw?.introText),
+    introImage: imageOrNull(raw?.introImage),
+    dates: titled(raw?.dates).flatMap(({ title, when }) => {
+      const text = when?.trim();
+      return text ? [{ title, when: text }] : [];
+    }),
+    steps: entries(raw?.steps),
+    requirements: titled(raw?.requirements).flatMap(({ title, items }) => {
+      const list = texts(items);
+      return list.length > 0 ? [{ title, items: list }] : [];
+    }),
+    questions: (raw?.questions ?? []).flatMap((item) => {
+      const question = item?.question?.trim();
+      const answer = splitParagraphs(item?.answer);
+      return question && answer.length > 0 ? [{ question, answer }] : [];
+    }),
+  };
+}
+
+/** The presentation of the admissions page, the one of the home page, or a plain invitation. */
+export function admissionsIntro(own: string[], home: string[]): string[] {
+  if (own.length > 0) return own;
+  if (home.length > 0) return home;
+  return ['Escríbenos o llámanos y te explicamos cómo inscribir a tu hijo o hija.'];
+}
+
+/** Whether a visitor has any way to reach the school. */
+export function hasContactWay(settings: SiteSettings): boolean {
+  const { phone, whatsapp, email, address, instagramUrl, facebookUrl } = settings;
+  return Boolean(
+    telHref(phone) ||
+      whatsappHref(whatsapp) ||
+      email ||
+      address ||
+      webUrl(instagramUrl) ||
+      webUrl(facebookUrl),
+  );
+}
+
+const sectionBackgrounds = ['bg-white', 'bg-cream', 'bg-surface'] as const;
+
+export type SectionTone = (typeof sectionBackgrounds)[number];
+
+/** A background for each section that is shown, in order; the first one is always white. */
+export function sectionTones(visible: boolean[]): (SectionTone | undefined)[] {
+  let shown = 0;
+  return visible.map((isVisible) =>
+    isVisible ? sectionBackgrounds[shown++ % sectionBackgrounds.length] : undefined,
+  );
 }

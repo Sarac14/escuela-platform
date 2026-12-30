@@ -14,9 +14,12 @@ interface Props {
   /** Left out when the page has no such field in Sanity, so no notice asks for it. */
   introField?: string;
   imageField?: string;
+  /** Keeps the ring small enough, at every width, for no text to sit on it. */
+  clearRing?: boolean;
 }
 
-const { title, paragraphs, image, below, introField, imageField } = Astro.props;
+const { title, paragraphs, image, below, introField, imageField, clearRing } =
+  Astro.props;
 // A long single word has to fit the narrowest screens.
 const size = title.split(' ').some((word) => word.length > 9)
   ? 'text-[clamp(2.75rem,14vw,9rem)]'
@@ -26,13 +29,18 @@ const size = title.split(' ').some((word) => word.length > 9)
 <div class="on-dark bg-primary relative overflow-hidden text-white">
   <div
     aria-hidden="true"
-    class="border-primary-dark pointer-events-none absolute -top-32 -right-28 size-80 rounded-full border-[2.5rem] lg:size-[34rem] lg:border-[4rem]"
+    class:list={[
+      'border-primary-dark pointer-events-none absolute rounded-full',
+      clearRing
+        ? '-top-20 -right-20 size-32 border-[1.25rem] lg:-top-28 lg:-right-28 lg:size-80 lg:border-[2.5rem] xl:-top-32 xl:size-[30rem] xl:border-[4rem]'
+        : '-top-32 -right-28 size-80 border-[2.5rem] lg:size-[34rem] lg:border-[4rem]',
+    ]}
   ></div>
   <Star class="text-gold absolute top-6 right-6 size-12 rotate-12 lg:top-16 lg:right-[14%] lg:size-24" />
   <div
     class:list={[
       'relative mx-auto max-w-6xl px-4 pt-14 sm:px-8 lg:pt-20',
-      image ? 'pb-28 lg:pb-44' : 'pb-16 lg:pb-24',
+      image ? (clearRing ? 'pb-36 lg:pb-52' : 'pb-28 lg:pb-44') : 'pb-16 lg:pb-24',
     ]}
   >
     <h1 class:list={[size, 'leading-[0.95] font-extrabold wrap-anywhere text-white']}>{title}</h1>

@@ -1,0 +1,30 @@
+---
+import AdmissionsLink from '../components/contact/AdmissionsLink.astro';
+import Channels from '../components/contact/Channels.astro';
+import Location from '../components/contact/Location.astro';
+import Social from '../components/contact/Social.astro';
+import PageHeading from '../components/PageHeading.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { hasContactWay } from '../lib/format';
+import { getSiteSettings } from '../lib/sanity';
+
+const settings = await getSiteSettings();
+---
+
+<BaseLayout
+  title="Contacto"
+  description={`Contacto: ${settings.name}.`}
+  noindex={!hasContactWay(settings)}
+>
+  <PageHeading
+    title="Contacto"
+    paragraphs={['Estamos para ayudarte. Llámanos, escríbenos o visítanos.']}
+    image={null}
+    below="bg-white"
+    clearRing
+  />
+  <Channels settings={settings} />
+  <Location settings={settings} />
+  <Social settings={settings} />
+  <AdmissionsLink />
+</BaseLayout>

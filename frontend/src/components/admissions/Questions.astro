@@ -1,0 +1,49 @@
+---
+import type { Question, SectionTone } from '../../lib/format';
+import Pending from '../Pending.astro';
+import CornerRing from './CornerRing.astro';
+
+interface Props {
+  questions: Question[];
+  tone: SectionTone | undefined;
+}
+
+const { questions, tone } = Astro.props;
+---
+
+{questions.length === 0 && <Pending what="faltan las preguntas." field="Admisiones, Preguntas" />}
+{questions.length > 0 && (
+  <section aria-labelledby="preguntas" class:list={['relative overflow-hidden', tone]}>
+    <CornerRing class="border-gold" />
+    <div class="mx-auto max-w-4xl px-4 py-16 sm:px-8 lg:py-24">
+      <h2 id="preguntas" class="text-4xl leading-[1.08] font-extrabold lg:text-[3.25rem]">
+        Preguntas frecuentes
+      </h2>
+      <div class="mt-10 space-y-4">
+        {questions.map(({ question, answer }) => (
+          <details class="group border-primary text-primary-dark rounded-3xl border-2 bg-white">
+            <summary class="flex min-h-16 cursor-pointer list-none items-center gap-4 rounded-3xl p-4 sm:px-6 [&::-webkit-details-marker]:hidden">
+              <span class="font-display min-w-0 grow text-xl leading-snug font-bold wrap-anywhere lg:text-2xl">
+                {question}
+              </span>
+              <span
+                aria-hidden="true"
+                class="bg-gold text-primary-dark flex size-10 shrink-0 items-center justify-center rounded-full"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="size-5">
+                  <path d="M5 12h14" />
+                  <path d="M12 5v14" class="group-open:hidden" />
+                </svg>
+              </span>
+            </summary>
+            <div class="space-y-3 px-4 pb-6 text-lg wrap-anywhere sm:px-6">
+              {answer.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+)}

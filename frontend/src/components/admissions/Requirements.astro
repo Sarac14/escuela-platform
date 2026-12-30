@@ -1,0 +1,62 @@
+---
+import type { RequirementGroup, SectionTone } from '../../lib/format';
+import Pending from '../Pending.astro';
+import CornerRing from './CornerRing.astro';
+
+interface Props {
+  groups: RequirementGroup[];
+  tone: SectionTone | undefined;
+}
+
+const { groups, tone } = Astro.props;
+// Literal class names, so that Tailwind finds them.
+const colors = [
+  { panel: 'bg-primary text-white', title: 'text-white', check: 'bg-gold text-primary-dark' },
+  { panel: 'bg-accent text-primary-dark', title: 'text-primary-dark', check: 'bg-white text-primary' },
+  { panel: 'bg-primary-dark text-white', title: 'text-white', check: 'bg-accent-sky text-primary-dark' },
+];
+---
+
+{groups.length === 0 && <Pending what="faltan los requisitos." field="Admisiones, Requisitos" />}
+{groups.length > 0 && (
+  <section aria-labelledby="requisitos" class:list={['relative overflow-hidden', tone]}>
+    <CornerRing class="border-accent" />
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-8 lg:py-24">
+      <h2 id="requisitos" class="text-4xl leading-[1.08] font-extrabold lg:text-[3.25rem]">
+        Requisitos
+      </h2>
+      <ul class="mt-10 flex flex-wrap gap-4 lg:gap-6">
+        {groups.map(({ title, items }, index) => {
+          const color = colors[index % colors.length]!;
+          return (
+            <li
+              class:list={[
+                'min-w-0 grow basis-full rounded-[2rem] p-5 md:basis-[45%] lg:p-8',
+                color.panel,
+              ]}
+            >
+              <h3 class:list={['text-3xl leading-[1.1] font-extrabold wrap-anywhere lg:text-4xl', color.title]}>
+                {title}
+              </h3>
+              <ul class="mt-6 space-y-4 text-lg">
+                {items.map((item) => (
+                  <li class="flex gap-3">
+                    <span
+                      aria-hidden="true"
+                      class:list={['flex size-7 shrink-0 items-center justify-center rounded-full', color.check]}
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" class="size-4">
+                        <path d="m4 12 5 5L20 6" />
+                      </svg>
+                    </span>
+                    <span class="min-w-0 wrap-anywhere">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+)}
