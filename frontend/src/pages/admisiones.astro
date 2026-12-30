@@ -10,7 +10,7 @@ import Pending from '../components/Pending.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
   admissionsIntro,
-  hasContactWay,
+  pageIndexable,
   pageLevels,
   sectionTones,
   truncateWords,
@@ -40,7 +40,8 @@ const [datesTone, stepsTone, requirementsTone, questionsTone, levelsTone] = sect
 <BaseLayout
   title="Admisiones"
   description={truncateWords(intro.join(' '))}
-  noindex={!hasContactWay(settings)}
+  noindex={!pageIndexable.contact(settings)}
+  image={page.introImage}
 >
   <PageHeading
     title="Admisiones"

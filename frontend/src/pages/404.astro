@@ -1,13 +1,26 @@
 ---
+import Star from '../components/home/Star.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="Página no encontrada" description="La página que buscas no existe." noindex>
-  <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-8 xl:py-20">
-    <h1 class="text-3xl font-bold sm:text-4xl">Página no encontrada</h1>
-    <p class="mt-4 text-lg">La página que buscas no existe o cambió de dirección.</p>
-    <a href="/" class="text-link mt-6 inline-flex min-h-11 items-center font-semibold underline">
-      Volver al inicio
-    </a>
+  <div class="on-dark bg-primary relative flex-1 overflow-hidden text-white">
+    <div
+      aria-hidden="true"
+      class="border-primary-dark pointer-events-none absolute -top-32 -right-28 size-80 rounded-full border-[2.5rem] lg:size-[34rem] lg:border-[4rem]"
+    ></div>
+    <Star class="text-gold absolute top-6 right-6 size-12 rotate-12 lg:top-16 lg:right-[14%] lg:size-24" />
+    <div class="relative mx-auto max-w-6xl px-4 py-16 sm:px-8 lg:py-28">
+      <h1 class="max-w-4xl text-[clamp(2.75rem,12vw,7rem)] leading-[0.95] font-extrabold wrap-anywhere text-white">
+        Página no encontrada
+      </h1>
+      <p class="mt-6 max-w-3xl text-xl lg:text-3xl lg:leading-snug">
+        La página que buscas no existe o cambió de dirección.
+      </p>
+      <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <a href="/" class="button button-gold">Inicio</a>
+        <a href="/contacto" class="button button-outline">Contacto</a>
+      </div>
+    </div>
   </div>
 </BaseLayout>

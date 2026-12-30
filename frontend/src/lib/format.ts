@@ -591,3 +591,121 @@ export function sectionTones(visible: boolean[]): (SectionTone | undefined)[] {
     isVisible ? sectionBackgrounds[shown++ % sectionBackgrounds.length] : undefined,
   );
 }
+
+/** The one address of a page: no ".html", no "index" and no trailing slash except at the root. */
+export function canonicalUrl(pathname: string, origin: string | URL): string {
+  const path = pathname.replace(/((^|\/)index)?\.html$/, '').replace(/\/+$/, '');
+  return new URL(path || '/', origin).href;
+}
+
+/** JSON for a script element: no "<" can end it early. */
+export function serializeJsonLd(data: object): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+const withoutEmpty = (data: Record<string, unknown>) =>
+  Object.fromEntries(
+    Object.entries(data).filter(([, value]) =>
+      Array.isArray(value) ? value.length > 0 : Boolean(value),
+    ),
+  );
+
+export function schoolJsonLd(settings: SiteSettings, { url, logo }: { url: string; logo: string }) {
+  const { name, address, phone, email, foundedOn, motto, instagramUrl, facebookUrl } = settings;
+  return withoutEmpty({
+    '@context': 'https://schema.org',
+    '@type': 'ElementarySchool',
+    name,
+    url,
+    logo,
+    address,
+    telephone: phone,
+    email,
+    foundingDate: foundedOn,
+    slogan: motto,
+    sameAs: [webUrl(instagramUrl), webUrl(facebookUrl)].filter(Boolean),
+  });
+}
+
+interface NewsArticle {
+  headline: string;
+  publishedOn: string;
+  url: string;
+  image?: string | undefined;
+  publisher: { name: string; logo: string };
+}
+
+export function newsArticleJsonLd({ headline, publishedOn, url, image, publisher }: NewsArticle) {
+  return withoutEmpty({
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    headline,
+    datePublished: publishedOn,
+    image,
+    publisher: { '@type': 'Organization', ...publisher },
+    mainEntityOfPage: url,
+  });
+}
+
+/** Whether search engines may list each page; the pages and the sitemap both ask here. */
+export const pageIndexable = {
+  school: (school: SchoolContent) => hasSchoolContent(school),
+  levels: (page: LevelsContent, home: Level[]) =>
+    hasContent({ ...page, levels: pageLevels(page.levels, home) }),
+  activities: (page: ActivitiesContent) => hasContent(page),
+  news: (posts: unknown[]) => posts.length > 0,
+  /** Admissions and contact. */
+  contact: (settings: SiteSettings) => hasContactWay(settings),
+};
+
+export interface SitemapEntry {
+  loc: string;
+  lastmod?: string;
+}
+
+interface SitemapContent {
+  settings: SiteSettings;
+  home: HomeContent;
+  school: SchoolContent;
+  levels: LevelsContent;
+  activities: ActivitiesContent;
+  posts: { slug: string; publishedOn: string }[];
+}
+
+export function sitemapEntries(content: SitemapContent, origin: string | URL): SitemapEntry[] {
+  const { settings, home, school, levels, activities, posts } = content;
+  const reachable = pageIndexable.contact(settings);
+  const pages: [string, boolean][] = [
+    ['/', true],
+    ['/la-escuela', pageIndexable.school(school)],
+    ['/niveles', pageIndexable.levels(levels, home.levels)],
+    ['/actividades', pageIndexable.activities(activities)],
+    ['/noticias', pageIndexable.news(posts)],
+    ['/admisiones', reachable],
+    ['/contacto', reachable],
+  ];
+  return [
+    ...pages.flatMap(([path, listed]) => (listed ? [{ loc: canonicalUrl(path, origin) }] : [])),
+    ...posts.map(({ slug, publishedOn }) => ({
+      loc: canonicalUrl(`/noticias/${slug}`, origin),
+      lastmod: publishedOn,
+    })),
+  ];
+}
+
+const escapeXml = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+export function sitemapXml(entries: SitemapEntry[]): string {
+  const urls = entries.map(({ loc, lastmod }) => {
+    const date = lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : '';
+    return `  <url><loc>${escapeXml(loc)}</loc>${date}</url>`;
+  });
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urls,
+    '</urlset>',
+    '',
+  ].join('\n');
+}

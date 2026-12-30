@@ -6,6 +6,7 @@ import {
   admissionsContent,
   admissionsIntro,
   anchorIds,
+  canonicalUrl,
   croppedSize,
   formatLongDate,
   hasSchoolContent,
@@ -15,13 +16,19 @@ import {
   levelsContent,
   mapSearchUrl,
   mosaicRows,
+  newsArticleJsonLd,
   objectPosition,
+  pageIndexable,
   pageLevels,
   portableTextToHtml,
   requireSiteSettings,
   schoolContent,
   schoolValues,
+  schoolJsonLd,
   sectionTones,
+  serializeJsonLd,
+  sitemapEntries,
+  sitemapXml,
   srcsetWidths,
   splitParagraphs,
   telHref,
@@ -578,4 +585,134 @@ test('visible sections never share a background with the next one', () => {
     undefined,
     'bg-cream',
   ]);
+});
+
+const origin = 'https://escuelayolandasantana.edu.do';
+
+test('a canonical address has no .html, no trailing slash and keeps the root', () => {
+  const cases = [
+    ['/', '/'],
+    ['/index.html', '/'],
+    ['/niveles.html', '/niveles'],
+    ['/niveles/', '/niveles'],
+    ['/noticias/index.html', '/noticias'],
+    ['/noticias/regreso.html', '/noticias/regreso'],
+    ['/noticias/año', '/noticias/a%C3%B1o'],
+    ['/noticias/a%C3%B1o', '/noticias/a%C3%B1o'],
+  ] as const;
+  for (const [path, expected] of cases) {
+    assert.equal(canonicalUrl(path, origin), origin + expected);
+  }
+});
+
+test('JSON-LD cannot close its script element', () => {
+  const json = serializeJsonLd({ name: '</script><!--' });
+  assert.equal(json.includes('<'), false);
+  assert.deepEqual(JSON.parse(json), { name: '</script><!--' });
+});
+
+const publisher = { name: 'Escuela', logo: 'https://example.com/logo.png' };
+
+test('the school data leaves out what is empty', () => {
+  const data = schoolJsonLd(
+    { name: 'Escuela', instagramUrl: 'javascript:alert(1)' },
+    { url: origin, logo: publisher.logo },
+  );
+  assert.deepEqual(data, {
+    '@context': 'https://schema.org',
+    '@type': 'ElementarySchool',
+    name: 'Escuela',
+    url: origin,
+    logo: publisher.logo,
+  });
+});
+
+test('the school data holds every setting that exists', () => {
+  const data = schoolJsonLd(
+    {
+      name: 'Escuela',
+      motto: 'Lema',
+      foundedOn: '2000-01-02',
+      address: 'Calle 1',
+      phone: '809-000-0000',
+      email: 'a@example.com',
+      instagramUrl: 'https://instagram.com/x',
+      facebookUrl: 'https://facebook.com/x',
+    },
+    { url: origin, logo: publisher.logo },
+  );
+  assert.equal(data.slogan, 'Lema');
+  assert.equal(data.foundingDate, '2000-01-02');
+  assert.equal(data.address, 'Calle 1');
+  assert.equal(data.telephone, '809-000-0000');
+  assert.equal(data.email, 'a@example.com');
+  assert.deepEqual(data.sameAs, ['https://instagram.com/x', 'https://facebook.com/x']);
+});
+
+test('a news article omits a missing image', () => {
+  const article = {
+    headline: 'Regreso',
+    publishedOn: '2026-12-20',
+    url: 'https://example.com/noticias/regreso',
+    publisher,
+  };
+  const data = newsArticleJsonLd(article);
+  assert.equal('image' in data, false);
+  assert.equal(data.datePublished, '2026-12-20');
+  assert.equal(data.mainEntityOfPage, article.url);
+  assert.deepEqual(data.publisher, { '@type': 'Organization', ...publisher });
+  assert.equal(newsArticleJsonLd({ ...article, image: 'x.jpg' }).image, 'x.jpg');
+});
+
+const paths = (entries: { loc: string }[]) => entries.map(({ loc }) => loc.slice(origin.length));
+
+test('empty pages are left out of the sitemap', () => {
+  const entries = sitemapEntries(
+    {
+      settings: { name: 'Escuela' },
+      home: homeContent(null),
+      school: schoolContent(null),
+      levels: levelsContent(null),
+      activities: activitiesContent(null),
+      posts: [],
+    },
+    origin,
+  );
+  assert.deepEqual(paths(entries), ['/']);
+  assert.equal(pageIndexable.news([]), false);
+});
+
+test('filled pages and every news post are in the sitemap', () => {
+  const entries = sitemapEntries(
+    {
+      settings: { name: 'Escuela', address: 'Calle 1' },
+      home: homeContent({ levels: [{ title: 'Primario' }] }),
+      school: schoolContent({ introText: 'Hola' }),
+      levels: levelsContent(null),
+      activities: activitiesContent({ introText: 'Hola' }),
+      posts: [{ slug: 'regreso', publishedOn: '2026-12-20' }],
+    },
+    origin,
+  );
+  assert.deepEqual(paths(entries), [
+    '/',
+    '/la-escuela',
+    '/niveles',
+    '/actividades',
+    '/noticias',
+    '/admisiones',
+    '/contacto',
+    '/noticias/regreso',
+  ]);
+  assert.equal(entries.at(-1)?.lastmod, '2026-12-20');
+});
+
+test('the sitemap XML is escaped', () => {
+  const xml = sitemapXml([{ loc: 'https://example.com/?b=1&c=<2>', lastmod: '2026-12-20' }]);
+  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
+  assert.ok(
+    xml.includes(
+      '<loc>https://example.com/?b=1&amp;c=&lt;2&gt;</loc><lastmod>2026-12-20</lastmod>',
+    ),
+  );
 });

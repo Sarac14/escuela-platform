@@ -136,9 +136,18 @@ export function getSiteSettings(): Promise<SiteSettings> {
   return (cachedSettings ??= fetchSiteSettings());
 }
 
-/** The home page document may not exist yet: everything in it is optional. */
-export async function getHomeContent(): Promise<HomeContent> {
-  return homeContent(await query<RawHomePage | null>('la portada', homeQuery));
+const fetchHomeContent = async () =>
+  homeContent(await query<RawHomePage | null>('la portada', homeQuery));
+
+let cachedHome: Promise<HomeContent> | undefined;
+
+/**
+ * The home page document may not exist yet: everything in it is optional.
+ * Cached like the settings, as the layout reads it on every page.
+ */
+export function getHomeContent(): Promise<HomeContent> {
+  if (!import.meta.env.PROD) return fetchHomeContent();
+  return (cachedHome ??= fetchHomeContent());
 }
 
 /** The school page document may not exist yet either. */
@@ -177,4 +186,19 @@ export function getNewsPosts(): Promise<NewsPost[]> {
 export function imageUrl(image: SanityImage, width: number, height?: number): string {
   const url = imageBuilder.image(image).width(width).quality(85).auto('format');
   return (height ? url.height(height).fit('crop') : url).url();
+}
+
+export const shareImageSize = { width: 1200, height: 630 };
+
+/** JPG for link previews, cut around the hotspot within the editor's crop. */
+export function shareImageUrl(image: SanityImage): string {
+  const { width, height } = shareImageSize;
+  return imageBuilder
+    .image(image)
+    .width(width)
+    .height(height)
+    .fit('crop')
+    .format('jpg')
+    .quality(85)
+    .url();
 }

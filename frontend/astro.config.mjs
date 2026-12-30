@@ -5,6 +5,10 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://escuelayolandasantana.edu.do',
+  // One address per page: /niveles is served from niveles.html without a redirect.
+  trailingSlash: 'never',
+  build: { format: 'file' },
   fonts: [
     {
       provider: fontProviders.fontsource(),

@@ -5,7 +5,7 @@ import Location from '../components/contact/Location.astro';
 import Social from '../components/contact/Social.astro';
 import PageHeading from '../components/PageHeading.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { hasContactWay } from '../lib/format';
+import { pageIndexable } from '../lib/format';
 import { getSiteSettings } from '../lib/sanity';
 
 const settings = await getSiteSettings();
@@ -14,7 +14,7 @@ const settings = await getSiteSettings();
 <BaseLayout
   title="Contacto"
   description={`Contacto: ${settings.name}.`}
-  noindex={!hasContactWay(settings)}
+  noindex={!pageIndexable.contact(settings)}
 >
   <PageHeading
     title="Contacto"

@@ -7,7 +7,7 @@ import Philosophy from '../components/school/Philosophy.astro';
 import Tribute from '../components/school/Tribute.astro';
 import Values from '../components/school/Values.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { hasSchoolContent, schoolValues, truncateWords } from '../lib/format';
+import { pageIndexable, schoolValues, truncateWords } from '../lib/format';
 import { getHomeContent, getSchoolContent, getSiteSettings } from '../lib/sanity';
 
 const [settings, home, school] = await Promise.all([
@@ -35,7 +35,12 @@ const goldMeetsGold =
   ].every((list) => list.length === 0);
 ---
 
-<BaseLayout title="La escuela" description={description} noindex={!hasSchoolContent(school)}>
+<BaseLayout
+  title="La escuela"
+  description={description}
+  noindex={!pageIndexable.school(school)}
+  image={school.introImage}
+>
   <PageHeading
     title="La escuela"
     paragraphs={school.introParagraphs}

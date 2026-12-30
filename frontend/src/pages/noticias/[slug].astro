@@ -26,7 +26,12 @@ const size = post.image && croppedSize(post.image.asset._ref, post.image.crop);
 const wide = size ? size.width > size.height : false;
 ---
 
-<BaseLayout title={post.title} description={description}>
+<BaseLayout
+  title={post.title}
+  description={description}
+  image={post.image}
+  article={{ publishedOn: post.publishedOn }}
+>
   <article>
     <div class="on-dark bg-primary relative overflow-hidden text-white">
       <div

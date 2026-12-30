@@ -4,7 +4,7 @@ import ActivityIndex from '../components/activities/ActivityIndex.astro';
 import Visit from '../components/home/Visit.astro';
 import PageHeading from '../components/PageHeading.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { anchorIds, hasContent, truncateWords } from '../lib/format';
+import { anchorIds, pageIndexable, truncateWords } from '../lib/format';
 import { getActivitiesContent, getHomeContent, getSiteSettings } from '../lib/sanity';
 
 const [settings, home, page] = await Promise.all([
@@ -17,7 +17,12 @@ const description =
 const ids = anchorIds(page.activities.map((activity) => activity.title));
 ---
 
-<BaseLayout title="Actividades" description={description} noindex={!hasContent(page)}>
+<BaseLayout
+  title="Actividades"
+  description={description}
+  noindex={!pageIndexable.activities(page)}
+  image={page.introImage}
+>
   <PageHeading
     title="Actividades"
     paragraphs={page.introParagraphs}

@@ -4,7 +4,7 @@ import LevelBlocks from '../components/levels/LevelBlocks.astro';
 import Supports from '../components/levels/Supports.astro';
 import PageHeading from '../components/PageHeading.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { hasContent, pageLevels, truncateWords } from '../lib/format';
+import { pageIndexable, pageLevels, truncateWords } from '../lib/format';
 import { getHomeContent, getLevelsContent, getSiteSettings } from '../lib/sanity';
 
 const [settings, home, page] = await Promise.all([
@@ -16,7 +16,12 @@ const description = truncateWords(page.introParagraphs.join(' ')) || `Niveles: $
 const levels = pageLevels(page.levels, home.levels);
 ---
 
-<BaseLayout title="Niveles" description={description} noindex={!hasContent({ ...page, levels })}>
+<BaseLayout
+  title="Niveles"
+  description={description}
+  noindex={!pageIndexable.levels(page, home.levels)}
+  image={page.introImage}
+>
   <PageHeading
     title="Niveles"
     paragraphs={page.introParagraphs}

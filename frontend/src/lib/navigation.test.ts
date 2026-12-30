@@ -26,3 +26,10 @@ test('menu routes are unique', () => {
   const hrefs = navItems.map((item) => item.href);
   assert.equal(new Set(hrefs).size, hrefs.length);
 });
+
+test('the .html of the build does not hide the current section', () => {
+  assert.equal(isCurrentPath('/index.html', '/'), true);
+  assert.equal(isCurrentPath('/niveles.html', '/niveles'), true);
+  assert.equal(isCurrentPath('/noticias/acto.html', '/noticias'), true);
+  assert.equal(isCurrentPath('/niveles.html', '/'), false);
+});

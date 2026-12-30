@@ -1,10 +1,18 @@
 ---
 import { Font } from 'astro:assets';
 
+import seal from '../assets/logo-seal.png';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import TopBar from '../components/TopBar.astro';
-import { getSiteSettings } from '../lib/sanity';
+import {
+  canonicalUrl,
+  newsArticleJsonLd,
+  schoolJsonLd,
+  serializeJsonLd,
+  type SanityImage,
+} from '../lib/format';
+import { getHomeContent, getSiteSettings, shareImageSize, shareImageUrl } from '../lib/sanity';
 import { site } from '../lib/site';
 import '../styles/global.css';
 
@@ -12,11 +20,30 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  /** The main photo of the page; link previews fall back to the first of the carousel. */
+  image?: SanityImage | null;
+  /** Only for a news post. */
+  article?: { publishedOn: string };
 }
 
-const { title, description, noindex = false } = Astro.props;
-const { name } = await getSiteSettings();
+const { title, description, noindex = false, image, article } = Astro.props;
+const [settings, home] = await Promise.all([getSiteSettings(), getHomeContent()]);
+const { name } = settings;
 const pageTitle = title === name ? name : `${title} | ${name}`;
+
+const url = canonicalUrl(Astro.url.pathname, Astro.site!);
+const photo = image ?? home.heroSlides[0];
+const logo = new URL(seal.src, Astro.site).href;
+const isHome = url === canonicalUrl('/', Astro.site!);
+const jsonLd = article
+  ? newsArticleJsonLd({
+      headline: title,
+      publishedOn: article.publishedOn,
+      url,
+      image: image ? shareImageUrl(image) : undefined,
+      publisher: { name, logo },
+    })
+  : isHome && schoolJsonLd(settings, { url, logo });
 ---
 
 <!doctype html>
@@ -31,7 +58,25 @@ const pageTitle = title === name ? name : `${title} | ${name}`;
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" href="/favicon.png" sizes="96x96" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="generator" content={Astro.generator} />
+    {!noindex && <link rel="canonical" href={url} />}
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {article && <meta property="article:published_time" content={article.publishedOn} />}
+    <meta property="og:site_name" content={name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:locale" content="es_DO" />
+    {photo && (
+      <>
+        <meta property="og:image" content={shareImageUrl(photo)} />
+        <meta property="og:image:width" content={String(shareImageSize.width)} />
+        <meta property="og:image:height" content={String(shareImageSize.height)} />
+        <meta property="og:image:alt" content={photo.alt?.trim() || name} />
+      </>
+    )}
+    <meta name="twitter:card" content={photo ? 'summary_large_image' : 'summary'} />
+    <link rel="preconnect" href="https://cdn.sanity.io" />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
     <Font cssVariable="--font-cabin" preload />
     <Font cssVariable="--font-baloo" preload />
   </head>
