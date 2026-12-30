@@ -1,16 +1,48 @@
 ---
+import { Image } from 'astro:assets';
+
+import seal from '../assets/logo-seal.png';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../lib/site';
+
+// Provisional home page: the full one comes later.
+const description = `${site.name}. ${site.motto}. ${site.district}.`;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title={site.name} description={description}>
+  <div class="bg-surface flex-1">
+    <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-8 xl:grid-cols-[3fr_2fr] xl:py-20">
+      <div>
+        <h1 class="text-3xl leading-tight font-bold sm:text-4xl xl:text-5xl">{site.name}</h1>
+        <p class="text-link mt-4 text-xl font-semibold sm:text-2xl">{site.motto}</p>
+        <p class="mt-4 text-lg">{site.founded}</p>
+        <p class="text-lg">{site.district}</p>
+
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a
+            href="/la-escuela"
+            class="bg-primary border-primary hover:bg-primary-dark inline-flex min-h-12 items-center justify-center rounded-md border-2 px-6 font-semibold text-white"
+          >
+            Conoce la escuela
+          </a>
+          <a
+            href="/admisiones"
+            class="text-primary border-primary inline-flex min-h-12 items-center justify-center rounded-md border-2 bg-white px-6 font-semibold hover:underline"
+          >
+            Admisiones
+          </a>
+        </div>
+      </div>
+
+      <Image
+        src={seal}
+        alt=""
+        width={440}
+        widths={[280, 440, 560, 880]}
+        sizes="(min-width: 27.5rem) 440px, calc(100vw - 2rem)"
+        priority
+        class="h-auto w-full max-w-[440px] justify-self-center"
+      />
+    </div>
+  </div>
+</BaseLayout>

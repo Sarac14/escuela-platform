@@ -1,0 +1,94 @@
+---
+import { Image } from 'astro:assets';
+
+import emblem from '../assets/logo-emblem.png';
+import { isCurrentPath, navItems } from '../lib/navigation';
+import { site } from '../lib/site';
+---
+
+{/* data-menu is added by the script: without JavaScript the links stay visible. */}
+<header class="group border-accent border-b-[6px] border-double bg-white" data-site-header>
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 px-4 py-3 sm:px-8">
+    <a href="/" class="flex min-w-0 flex-1 items-center gap-2 rounded-sm sm:gap-3">
+      <Image
+        src={emblem}
+        alt=""
+        width={56}
+        densities={[1, 2, 3]}
+        loading="eager"
+        class="h-auto w-10 shrink-0 sm:w-14"
+      />
+      <span class="text-primary max-w-64 text-sm leading-tight font-bold text-balance sm:max-w-72 sm:text-lg xl:max-w-60 xl:text-base">
+        {site.name}
+      </span>
+    </a>
+
+    <button
+      type="button"
+      class="text-primary border-primary hover:bg-surface hidden size-11 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 max-xl:group-data-[menu]:inline-flex"
+      aria-expanded="false"
+      aria-controls="menu-principal"
+      data-menu-button
+    >
+      <span class="sr-only">Menú</span>
+      <svg
+        class="size-6"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path class="group-data-[menu=open]:hidden" d="M4 7h16M4 12h16M4 17h16"></path>
+        <path class="hidden group-data-[menu=open]:block" d="M6 6l12 12M18 6L6 18"></path>
+      </svg>
+    </button>
+
+    <nav
+      id="menu-principal"
+      aria-label="Principal"
+      class="w-full max-xl:group-data-[menu=closed]:hidden xl:w-auto"
+    >
+      <ul class="flex flex-col pt-2 xl:flex-row xl:gap-1 xl:pt-0">
+        {navItems.map(({ label, href }) => (
+          <li>
+            <a
+              href={href}
+              aria-current={isCurrentPath(Astro.url.pathname, href) ? 'page' : undefined}
+              class="text-ink hover:text-primary hover:bg-surface aria-[current=page]:text-primary aria-[current=page]:border-primary aria-[current=page]:bg-surface flex min-h-11 items-center border-l-4 border-transparent px-3 text-base font-medium whitespace-nowrap aria-[current=page]:font-bold xl:border-b-4 xl:border-l-0 xl:px-2 xl:pt-1 xl:text-[0.9375rem]"
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const button = header?.querySelector<HTMLButtonElement>('[data-menu-button]');
+
+  if (header && button) {
+    const setOpen = (open: boolean) => {
+      header.dataset.menu = open ? 'open' : 'closed';
+      button.setAttribute('aria-expanded', String(open));
+    };
+
+    setOpen(false);
+    button.addEventListener('click', () => setOpen(header.dataset.menu !== 'open'));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || header.dataset.menu !== 'open') return;
+      setOpen(false);
+      button.focus();
+    });
+
+    // Matches the Tailwind `xl` breakpoint used in the markup.
+    window.matchMedia('(min-width: 80rem)').addEventListener('change', (event) => {
+      if (event.matches) setOpen(false);
+    });
+  }
+</script>

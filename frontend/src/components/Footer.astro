@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+
+import seal from '../assets/logo-seal.png';
+import { navItems } from '../lib/navigation';
+import { site } from '../lib/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="on-dark bg-primary border-accent border-t-[6px] border-double text-white">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-8 md:grid-cols-[auto_1fr]">
+    <Image
+      src={seal}
+      alt=""
+      width={200}
+      densities={[1, 2]}
+      class="h-auto w-[200px] justify-self-center md:justify-self-start"
+    />
+
+    <div class="grid content-start gap-8 lg:grid-cols-2">
+      <div>
+        <p class="text-xl font-bold text-balance">{site.name}</p>
+        <p class="mt-2 font-medium">{site.motto}</p>
+        <p class="mt-4">{site.founded}</p>
+        <p>{site.district}</p>
+      </div>
+
+      <nav aria-label="Pie de página">
+        <ul class="grid grid-cols-2 gap-x-4">
+          {navItems.map(({ label, href }) => (
+            <li>
+              <a href={href} class="inline-flex min-h-11 items-center hover:underline">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <p class="bg-primary-dark px-4 py-4 text-center text-sm">
+    © {year} {site.name}
+  </p>
+</footer>

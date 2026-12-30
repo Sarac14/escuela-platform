@@ -1,1 +1,41 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+/* Palette taken from the school logo. */
+@theme {
+  --color-primary: #013786;
+  --color-primary-dark: #012456;
+  /* Decorative, or on top of the primary color only: too light for text on white. */
+  --color-accent: #02b4be;
+  --color-accent-sky: #03badc;
+  /* Contrast of at least 4.5:1 on white and on the surface tint. */
+  --color-link: #007780;
+  --color-surface: #eef6fb;
+  --color-ink: #1e2a3a;
+}
+
+@theme inline {
+  --font-sans: var(--font-cabin);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-white);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--color-primary);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-link);
+    outline-offset: 2px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: var(--color-accent-sky);
+  }
+}
