@@ -2,45 +2,109 @@
 import { Image } from 'astro:assets';
 
 import seal from '../assets/logo-seal.png';
+import { formatLongDate, telHref, webUrl, whatsappHref } from '../lib/format';
 import { navItems } from '../lib/navigation';
-import { site } from '../lib/site';
+import { getSiteSettings } from '../lib/sanity';
 
 const year = new Date().getFullYear();
+const {
+  name,
+  motto,
+  foundedOn,
+  district,
+  address,
+  phone,
+  whatsapp,
+  email,
+  openingHours,
+  instagramUrl,
+  facebookUrl,
+} = await getSiteSettings();
+
+const contacts = [
+  { label: 'Teléfono', value: phone, href: telHref(phone) },
+  { label: 'WhatsApp', value: whatsapp, href: whatsappHref(whatsapp) },
+  { label: 'Correo', value: email, href: email && `mailto:${email}` },
+].filter((contact) => contact.href);
+
+const socialLinks = [
+  { label: 'Instagram', href: webUrl(instagramUrl) },
+  { label: 'Facebook', href: webUrl(facebookUrl) },
+].filter((link) => link.href);
 ---
 
 <footer class="on-dark bg-primary border-accent border-t-[6px] border-double text-white">
-  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-8 md:grid-cols-[auto_1fr]">
+  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-10 sm:px-8 md:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,3fr)_minmax(0,2fr)]">
     <Image
       src={seal}
       alt=""
       width={200}
       densities={[1, 2]}
-      class="h-auto w-[200px] justify-self-center md:justify-self-start"
+      class="h-auto w-[200px] justify-self-center md:row-span-2 md:self-start md:justify-self-start lg:row-span-1"
     />
 
-    <div class="grid content-start gap-8 lg:grid-cols-2">
-      <div>
-        <p class="text-xl font-bold text-balance">{site.name}</p>
-        <p class="mt-2 font-medium">{site.motto}</p>
-        <p class="mt-4">{site.founded}</p>
-        <p>{site.district}</p>
-      </div>
+    <div>
+      <p class="text-xl font-bold text-balance">{name}</p>
+      {motto && <p class="mt-2 font-medium">{motto}</p>}
+      {(foundedOn || district) && (
+        <div class="mt-4">
+          {foundedOn && <p>Fundada el {formatLongDate(foundedOn)}</p>}
+          {district && <p>{district}</p>}
+        </div>
+      )}
 
-      <nav aria-label="Pie de página">
-        <ul class="grid grid-cols-2 gap-x-4">
-          {navItems.map(({ label, href }) => (
+      {(address || contacts.length > 0) && (
+        <address class="mt-4 not-italic">
+          {address && (
+            <p>
+              <span class="font-semibold">Dirección:</span> {address}
+            </p>
+          )}
+          {contacts.map(({ label, value, href }) => (
+            <a href={href} class="group/contact flex min-h-11 items-center py-1">
+              <span class="min-w-0 wrap-anywhere">
+                <span class="font-semibold">{label}:</span>{' '}
+                <span class="underline-offset-4 group-hover/contact:underline">{value}</span>
+              </span>
+            </a>
+          ))}
+        </address>
+      )}
+
+      {openingHours && (
+        <p class="mt-2">
+          <span class="font-semibold">Horario:</span> {openingHours}
+        </p>
+      )}
+
+      {socialLinks.length > 0 && (
+        <ul class="mt-2 flex flex-wrap gap-x-6">
+          {socialLinks.map(({ label, href }) => (
             <li>
-              <a href={href} class="inline-flex min-h-11 items-center hover:underline">
+              <a href={href} class="inline-flex min-h-11 items-center underline underline-offset-4">
                 {label}
+                <span class="sr-only"> de la escuela</span>
               </a>
             </li>
           ))}
         </ul>
-      </nav>
+      )}
     </div>
+
+    <nav aria-label="Pie de página">
+      <ul class="grid grid-cols-2 content-start gap-x-4">
+        {navItems.map(({ label, href }) => (
+          <li>
+            <a href={href} class="inline-flex min-h-11 items-center hover:underline">
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   </div>
 
   <p class="bg-primary-dark px-4 py-4 text-center text-sm">
-    © {year} {site.name}
+    © {year} {name}
   </p>
 </footer>

@@ -1,19 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { navItems } from '../lib/navigation';
-import { site } from '../lib/site';
+import { getSiteSettings } from '../lib/sanity';
 
 // Placeholder pages so that no menu link leads to a 404.
 export function getStaticPaths() {
   return navItems
-    .filter(({ href }) => href !== '/')
+    .filter(({ href }) => href !== '/' && href !== '/noticias')
     .map(({ label, href }) => ({ params: { slug: href.slice(1) }, props: { label } }));
 }
 
 const { label } = Astro.props;
+const { name } = await getSiteSettings();
 ---
 
-<BaseLayout title={label} description={`${label}: sección de la ${site.name}.`} noindex>
+<BaseLayout title={label} description={`${label}: sección de la ${name}.`} noindex>
   <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-8 xl:py-20">
     <h1 class="text-3xl font-bold sm:text-4xl">{label}</h1>
     <p class="mt-4 text-lg">Estamos preparando esta sección.</p>

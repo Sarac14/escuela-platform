@@ -3,7 +3,9 @@ import { Image } from 'astro:assets';
 
 import emblem from '../assets/logo-emblem.png';
 import { isCurrentPath, navItems } from '../lib/navigation';
-import { site } from '../lib/site';
+import { getSiteSettings } from '../lib/sanity';
+
+const { name } = await getSiteSettings();
 ---
 
 {/* data-menu is added by the script: without JavaScript the links stay visible. */}
@@ -19,7 +21,7 @@ import { site } from '../lib/site';
         class="h-auto w-10 shrink-0 sm:w-14"
       />
       <span class="text-primary max-w-64 text-sm leading-tight font-bold text-balance sm:max-w-72 sm:text-lg xl:max-w-60 xl:text-base">
-        {site.name}
+        {name}
       </span>
     </a>
 

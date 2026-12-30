@@ -1,0 +1,54 @@
+---
+import NewsImage from '../../components/NewsImage.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { croppedSize, formatLongDate, portableTextToHtml } from '../../lib/format';
+import { getNewsPosts, getSiteSettings, type NewsPost } from '../../lib/sanity';
+
+export async function getStaticPaths() {
+  const posts = await getNewsPosts();
+  return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+interface Props {
+  post: NewsPost;
+}
+
+const { post } = Astro.props;
+const { name } = await getSiteSettings();
+const description = post.excerpt || `${post.title}. ${name}.`;
+const size = post.image && croppedSize(post.image.asset._ref, post.image.crop);
+const ratio = size ? size.width / size.height : 1;
+---
+
+<BaseLayout title={post.title} description={description}>
+  <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-8 xl:py-20">
+    <article class="mx-auto max-w-[60ch] text-lg wrap-break-word">
+      <h1 class="text-3xl leading-tight font-bold sm:text-4xl">{post.title}</h1>
+      <p class="mt-3 text-base">
+        <time datetime={post.publishedOn}>{formatLongDate(post.publishedOn)}</time>
+      </p>
+
+      {post.image && (
+        <NewsImage
+          image={post.image}
+          widths={[400, 640, 960, 1280]}
+          sizes="(min-width: 48rem) 37rem, (min-width: 40rem) calc(100vw - 4rem), calc(100vw - 2rem)"
+          priority
+          class={
+            ratio < 1 ? 'mx-auto mt-6 w-full md:max-w-[calc(80vh*var(--ratio))]' : 'mt-6 w-full'
+          }
+          style={`--ratio: ${ratio}`}
+        />
+      )}
+
+      <div class="news-body mt-6" set:html={portableTextToHtml(post.body)} />
+
+      <a
+        href="/noticias"
+        class="text-link mt-8 inline-flex min-h-11 items-center font-semibold underline"
+      >
+        Todas las noticias
+      </a>
+    </article>
+  </div>
+</BaseLayout>

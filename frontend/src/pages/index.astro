@@ -3,20 +3,26 @@ import { Image } from 'astro:assets';
 
 import seal from '../assets/logo-seal.png';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../lib/site';
+import { formatLongDate } from '../lib/format';
+import { getSiteSettings } from '../lib/sanity';
 
 // Provisional home page: the full one comes later.
-const description = `${site.name}. ${site.motto}. ${site.district}.`;
+const { name, motto, foundedOn, district } = await getSiteSettings();
+const description = `${[name, motto, district].filter(Boolean).join('. ')}.`;
 ---
 
-<BaseLayout title={site.name} description={description}>
+<BaseLayout title={name} description={description}>
   <div class="bg-surface flex-1">
     <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-8 xl:grid-cols-[3fr_2fr] xl:py-20">
       <div>
-        <h1 class="text-3xl leading-tight font-bold sm:text-4xl xl:text-5xl">{site.name}</h1>
-        <p class="text-link mt-4 text-xl font-semibold sm:text-2xl">{site.motto}</p>
-        <p class="mt-4 text-lg">{site.founded}</p>
-        <p class="text-lg">{site.district}</p>
+        <h1 class="text-3xl leading-tight font-bold sm:text-4xl xl:text-5xl">{name}</h1>
+        {motto && <p class="text-link mt-4 text-xl font-semibold sm:text-2xl">{motto}</p>}
+        {(foundedOn || district) && (
+          <div class="mt-4 text-lg">
+            {foundedOn && <p>Fundada el {formatLongDate(foundedOn)}</p>}
+            {district && <p>{district}</p>}
+          </div>
+        )}
 
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
           <a

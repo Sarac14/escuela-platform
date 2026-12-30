@@ -1,0 +1,37 @@
+---
+import { croppedSize, srcsetWidths } from '../lib/format';
+import { imageUrl, type SanityImage } from '../lib/sanity';
+
+interface Props {
+  image: SanityImage;
+  /** Width divided by height. Without it the image is shown whole. */
+  ratio?: number;
+  widths: number[];
+  sizes: string;
+  priority?: boolean;
+  class?: string;
+  style?: string;
+}
+
+const { image, ratio, widths, sizes, priority = false, class: className, style } = Astro.props;
+const original = ratio ? undefined : croppedSize(image.asset._ref, image.crop);
+const shape = ratio ?? original!.width / original!.height;
+const candidates = original ? srcsetWidths(widths, original.width) : widths;
+const heightFor = (width: number) => Math.round(width / shape);
+const urlFor = (width: number) => imageUrl(image, width, ratio && heightFor(width));
+const largest = Math.max(...candidates);
+---
+
+<img
+  src={urlFor(largest)}
+  srcset={candidates.map((width) => `${urlFor(width)} ${width}w`).join(', ')}
+  sizes={sizes}
+  width={largest}
+  height={heightFor(largest)}
+  alt={image.alt ?? ''}
+  loading={priority ? 'eager' : 'lazy'}
+  fetchpriority={priority ? 'high' : undefined}
+  decoding="async"
+  class:list={['bg-surface h-auto rounded-md', className]}
+  style={style}
+/>
