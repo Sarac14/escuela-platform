@@ -102,6 +102,6 @@ export function getNewsPosts(): Promise<NewsPost[]> {
  * hotspot; without one the whole cropped image is kept.
  */
 export function imageUrl(image: SanityImage, width: number, height?: number): string {
-  const url = imageBuilder.image(image).width(width).auto('format');
+  const url = imageBuilder.image(image).width(width).quality(85).auto('format');
   return (height ? url.height(height).fit('crop') : url).url();
 }
