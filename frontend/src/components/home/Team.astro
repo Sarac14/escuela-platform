@@ -1,0 +1,44 @@
+---
+import type { SanityPhoto } from '../../lib/format';
+import Pending from '../Pending.astro';
+import SanityPicture from '../SanityPicture.astro';
+
+interface Props {
+  photos: SanityPhoto[];
+  tinted: boolean;
+}
+
+const { photos, tinted } = Astro.props;
+---
+
+{photos.length === 0 && (
+  <Pending
+    what="faltan las fotos del equipo."
+    field="Portada, pestaña Equipo, campo Fotos del equipo"
+  />
+)}
+{photos.length > 0 && (
+  <section aria-labelledby="equipo" class:list={[tinted && 'bg-surface']}>
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-8 lg:py-20">
+      <h2 id="equipo" class="text-2xl font-bold sm:text-3xl">
+        Nuestro equipo
+      </h2>
+      <div class:list={['mt-6 grid gap-8', photos.length > 1 && 'lg:grid-cols-2']}>
+        {photos.map((photo) => (
+          <figure class="min-w-0">
+            {/* Whole, without a ratio: there are people right at the edges. */}
+            <SanityPicture
+              image={photo}
+              widths={[480, 640, 960, 1280, 1920]}
+              sizes="(min-width: 64rem) 33rem, calc(100vw - 2rem)"
+              class="w-full"
+            />
+            {photo.caption?.trim() && (
+              <figcaption class="mt-2 wrap-break-word">{photo.caption}</figcaption>
+            )}
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+)}

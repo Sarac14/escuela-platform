@@ -1,0 +1,80 @@
+---
+import type { Activity } from '../../lib/format';
+import Pending from '../Pending.astro';
+import SanityPicture from '../SanityPicture.astro';
+
+interface Props {
+  activities: Activity[];
+  tinted: boolean;
+}
+
+const { activities, tinted } = Astro.props;
+const withoutPhotos = activities.some((activity) => activity.photos.length === 0);
+
+// Literal class names, so that Tailwind finds them.
+const gridFor = (count: number) =>
+  ['', 'max-w-sm', 'grid-cols-2', 'grid-cols-2 md:grid-cols-3'][count];
+const sizesFor = (count: number, index: number) => {
+  if (count === 1) return '(min-width: 26rem) 24rem, calc(100vw - 2rem)';
+  if (count === 2) return '(min-width: 72rem) 25rem, 50vw';
+  const small = '(min-width: 72rem) 17rem, (min-width: 48rem) 30vw';
+  return `${small}, ${index === 0 ? '100vw' : '50vw'}`;
+};
+---
+
+{(activities.length === 0 || withoutPhotos) && (
+  <Pending
+    what={
+      activities.length === 0 ? 'faltan las actividades.' : 'a alguna actividad le faltan fotos.'
+    }
+    field="Portada, pestaña Actividades"
+  />
+)}
+{activities.length > 0 && (
+  <section aria-labelledby="vida-escolar" class:list={[tinted && 'bg-surface']}>
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-8 lg:py-20">
+      <h2 id="vida-escolar" class="text-2xl font-bold sm:text-3xl">
+        Vida escolar
+      </h2>
+      {activities.map(({ title, description, photos }, position) => (
+        <article
+          class:list={[
+            'mt-8 grid gap-4 lg:gap-8',
+            // Text beside the photos, on alternate sides.
+            position % 2 === 0
+              ? 'lg:grid-cols-[1fr_3fr]'
+              : 'lg:grid-cols-[3fr_1fr] lg:*:first:order-last',
+          ]}
+        >
+          <div class="min-w-0 wrap-break-word">
+            <h3 class="text-xl font-bold">{title}</h3>
+            {description.map((paragraph) => (
+              <p class="mt-2">{paragraph}</p>
+            ))}
+          </div>
+          {photos.length > 0 && (
+            <ul class:list={['grid min-w-0 items-start gap-3', gridFor(photos.length)]}>
+              {photos.map((photo, index) => (
+                <li class:list={[photos.length === 3 && index === 0 && 'col-span-2 md:col-span-1']}>
+                  <SanityPicture
+                    image={photo}
+                    ratio={3 / 4}
+                    widths={[240, 320, 480, 640, 960]}
+                    sizes={sizesFor(photos.length, index)}
+                    class="w-full"
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+      ))}
+      <a
+        href="/actividades"
+        class="text-link mt-8 inline-flex min-h-11 items-center font-semibold underline"
+      >
+        Ver actividades
+      </a>
+    </div>
+  </section>
+)}

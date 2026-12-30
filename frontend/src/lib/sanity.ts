@@ -2,12 +2,17 @@ import { createClient, type QueryParams } from '@sanity/client';
 import { createImageUrlBuilder } from '@sanity/image-url';
 
 import {
+  homeContent,
   requireSiteSettings,
-  type ImageCrop,
+  type HomeContent,
   type PortableTextBody,
+  type RawHomePage,
   type RawSiteSettings,
+  type SanityImage,
   type SiteSettings,
 } from './format';
+
+export type { SanityImage, SanityPhoto } from './format';
 
 // Public identifiers: the dataset is read without a token.
 const project = { projectId: 'gs26fnq8', dataset: 'production' };
@@ -20,13 +25,6 @@ const client = createClient({
 });
 
 const imageBuilder = createImageUrlBuilder(project);
-
-export interface SanityImage {
-  asset: { _ref: string };
-  crop?: ImageCrop | null;
-  hotspot?: { x: number; y: number; width: number; height: number } | null;
-  alt?: string | null;
-}
 
 export interface NewsPost {
   title: string;
@@ -41,6 +39,22 @@ export interface NewsPost {
 const settingsQuery = `*[_id == "siteSettings"][0]{
   name, motto, foundedOn, district, address, phone, whatsapp, email, openingHours,
   instagramUrl, facebookUrl
+}`;
+
+const imageFields = 'asset, crop, hotspot, alt';
+
+const homeQuery = `*[_id == "homePage"][0]{
+  heroSlides[]{${imageFields}},
+  introTitle,
+  introText,
+  introImage{${imageFields}},
+  mission,
+  vision,
+  values,
+  levels[]{title, grades, description, image{${imageFields}}},
+  activities[]{title, description, photos[]{${imageFields}}},
+  teamPhotos[]{${imageFields}, caption},
+  admissionsText
 }`;
 
 const newsQuery = `*[_type == "newsPost" && defined(title) && defined(slug.current) && defined(publishedOn)]
@@ -71,6 +85,11 @@ let cachedSettings: Promise<SiteSettings> | undefined;
 export function getSiteSettings(): Promise<SiteSettings> {
   if (!import.meta.env.PROD) return fetchSiteSettings();
   return (cachedSettings ??= fetchSiteSettings());
+}
+
+/** The home page document may not exist yet: everything in it is optional. */
+export async function getHomeContent(): Promise<HomeContent> {
+  return homeContent(await query<RawHomePage | null>('la portada', homeQuery));
 }
 
 /** Published news, newest first. */

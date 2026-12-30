@@ -4,12 +4,19 @@ import { test } from 'node:test';
 import {
   croppedSize,
   formatLongDate,
+  homeContent,
+  mapSearchUrl,
+  objectPosition,
   portableTextToHtml,
   requireSiteSettings,
+  sectionTones,
   srcsetWidths,
+  splitParagraphs,
   telHref,
+  truncateWords,
   webUrl,
   whatsappHref,
+  wrapIndex,
 } from './format.ts';
 
 const block = (text: string, extra: Record<string, unknown> = {}) => ({
@@ -131,4 +138,113 @@ test('no width larger than the original is requested', () => {
   assert.deepEqual(srcsetWidths([400, 640, 960], 900), [400, 640, 900]);
   assert.deepEqual(srcsetWidths([400, 640, 960], 640), [400, 640]);
   assert.deepEqual(srcsetWidths([400, 640, 960], 300), [300]);
+});
+
+test('the map link searches for the encoded name and address', () => {
+  assert.equal(
+    mapSearchUrl('Escuela A&B', 'Av. Olímpica #1, Santiago'),
+    'https://www.google.com/maps/search/?api=1&query=Escuela%20A%26B%2C%20Av.%20Ol%C3%ADmpica%20%231%2C%20Santiago',
+  );
+});
+
+test('without an address there is no map link', () => {
+  for (const address of [undefined, null, '', '  ']) {
+    assert.equal(mapSearchUrl('Escuela', address), undefined);
+  }
+});
+
+test('a description is cut between words', () => {
+  assert.equal(truncateWords('uno dos tres', 20), 'uno dos tres');
+  assert.equal(truncateWords('uno dos tres', 10), 'uno dos…');
+  assert.equal(truncateWords('uno dos, tres', 10), 'uno dos…');
+  assert.equal(truncateWords('abcdefghij', 5), 'abcd…');
+  assert.equal(truncateWords('  uno\n\n dos ', 20), 'uno dos');
+  assert.ok(truncateWords('palabra '.repeat(50)).length <= 155);
+});
+
+test('text is split into paragraphs by line breaks', () => {
+  assert.deepEqual(splitParagraphs('uno\r\n\r\n  dos \ntres\n'), ['uno', 'dos', 'tres']);
+  for (const text of [undefined, null, '', ' \n ']) {
+    assert.deepEqual(splitParagraphs(text), []);
+  }
+});
+
+const image = { asset: { _ref: 'image-a-1x1-jpg' } };
+
+test('a missing home page gives empty content', () => {
+  const empty = {
+    heroSlides: [],
+    introTitle: 'Nuestra escuela',
+    introParagraphs: [],
+    introImage: null,
+    mission: [],
+    vision: [],
+    values: [],
+    levels: [],
+    activities: [],
+    teamPhotos: [],
+    admissionsParagraphs: [],
+  };
+  assert.deepEqual(homeContent(null), empty);
+  assert.deepEqual(
+    homeContent({
+      heroSlides: null,
+      introTitle: ' ',
+      introImage: { alt: 'sin archivo' },
+      mission: '',
+      values: ['', '  ', null],
+      levels: [{ title: ' ' }],
+      activities: null,
+    }),
+    empty,
+  );
+});
+
+test('images without an asset are skipped', () => {
+  const content = homeContent({
+    heroSlides: [{ alt: 'sin archivo' }, image, null],
+    teamPhotos: [{ caption: 'sin archivo' }, { ...image, caption: 'Equipo' }],
+  });
+  assert.deepEqual(content.heroSlides, [image]);
+  assert.deepEqual(content.teamPhotos, [{ ...image, caption: 'Equipo' }]);
+});
+
+test('levels and activities are cleaned up', () => {
+  const content = homeContent({
+    values: [' Respeto ', ''],
+    levels: [{ title: ' Nivel ', grades: ' ', description: 'a\nb', image: null }],
+    activities: [{ title: 'Feria', photos: [image, { alt: 'x' }, image, image, image] }],
+  });
+  assert.deepEqual(content.values, ['Respeto']);
+  assert.deepEqual(content.levels, [
+    { title: 'Nivel', grades: '', description: ['a', 'b'], image: null },
+  ]);
+  assert.equal(content.activities[0]?.photos.length, 3);
+  assert.deepEqual(content.activities[0]?.description, []);
+});
+
+test('the carousel index wraps around at both ends', () => {
+  assert.equal(wrapIndex(1, 3), 1);
+  assert.equal(wrapIndex(3, 3), 0);
+  assert.equal(wrapIndex(-1, 3), 2);
+  assert.equal(wrapIndex(5, 0), 0);
+});
+
+test('the hotspot becomes a position inside the cropped image', () => {
+  const hotspot = { x: 0.5, y: 0.25, width: 1, height: 1 };
+  assert.equal(objectPosition(hotspot), '50% 25%');
+  assert.equal(objectPosition(hotspot, { top: 0, bottom: 0, left: 0.2, right: 0.2 }), '50% 25%');
+  assert.equal(objectPosition(hotspot, { top: 0.5, bottom: 0, left: 0, right: 0 }), '50% 0%');
+  assert.equal(objectPosition(null), '50% 50%');
+});
+
+test('tinted and white sections alternate', () => {
+  const tinted = (ids: string[]) => [...sectionTones(ids, 'identity')];
+  assert.deepEqual(tinted(['levels', 'activities', 'team']), ['activities']);
+  assert.deepEqual(tinted(['intro', 'identity', 'levels', 'activities']), [
+    'identity',
+    'activities',
+  ]);
+  assert.deepEqual(tinted(['identity', 'levels', 'activities']), ['identity', 'activities']);
+  assert.deepEqual(tinted([]), []);
 });

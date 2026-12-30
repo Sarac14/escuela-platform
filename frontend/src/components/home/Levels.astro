@@ -1,0 +1,57 @@
+---
+import type { Level } from '../../lib/format';
+import Pending from '../Pending.astro';
+import SanityPicture from '../SanityPicture.astro';
+
+interface Props {
+  levels: Level[];
+  tinted: boolean;
+}
+
+const { levels, tinted } = Astro.props;
+const withoutImage = levels.some((level) => !level.image);
+---
+
+{(levels.length === 0 || withoutImage) && (
+  <Pending
+    what={levels.length === 0 ? 'faltan los niveles.' : 'a algún nivel le falta la foto.'}
+    field="Portada, pestaña Niveles"
+  />
+)}
+{levels.length > 0 && (
+  <section aria-labelledby="niveles" class:list={[tinted && 'bg-surface']}>
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-8 lg:py-20">
+      <h2 id="niveles" class="text-2xl font-bold sm:text-3xl">
+        Niveles educativos
+      </h2>
+      <ul class="mt-6 grid gap-10 md:grid-cols-2">
+        {levels.map(({ title, grades, description, image }) => (
+          <li class="grid min-w-0 content-start gap-4 wrap-break-word lg:grid-cols-2 lg:items-center lg:gap-6">
+            {image && (
+              <SanityPicture
+                image={image}
+                ratio={3 / 4}
+                widths={[320, 480, 640, 960]}
+                sizes="(min-width: 64rem) 16rem, (min-width: 48rem) 45vw, calc(100vw - 2rem)"
+                class="w-full"
+              />
+            )}
+            <div class="min-w-0">
+              <h3 class="text-xl font-bold">{title}</h3>
+              {grades && <p class="text-link text-lg font-semibold">{grades}</p>}
+              {description.map((paragraph) => (
+                <p class="mt-2">{paragraph}</p>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <a
+        href="/niveles"
+        class="text-link mt-6 inline-flex min-h-11 items-center font-semibold underline"
+      >
+        Ver niveles
+      </a>
+    </div>
+  </section>
+)}

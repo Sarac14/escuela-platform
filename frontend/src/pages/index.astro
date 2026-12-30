@@ -1,54 +1,64 @@
 ---
-import { Image } from 'astro:assets';
-
-import seal from '../assets/logo-seal.png';
+import Activities from '../components/home/Activities.astro';
+import Hero from '../components/home/Hero.astro';
+import Identity from '../components/home/Identity.astro';
+import Intro from '../components/home/Intro.astro';
+import LatestNews from '../components/home/LatestNews.astro';
+import Levels from '../components/home/Levels.astro';
+import Team from '../components/home/Team.astro';
+import Visit from '../components/home/Visit.astro';
+import Pending from '../components/Pending.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatLongDate } from '../lib/format';
-import { getSiteSettings } from '../lib/sanity';
+import { sectionTones, truncateWords } from '../lib/format';
+import { getHomeContent, getNewsPosts, getSiteSettings } from '../lib/sanity';
 
-// Provisional home page: the full one comes later.
-const { name, motto, foundedOn, district } = await getSiteSettings();
-const description = `${[name, motto, district].filter(Boolean).join('. ')}.`;
+const [settings, home, posts] = await Promise.all([
+  getSiteSettings(),
+  getHomeContent(),
+  getNewsPosts(),
+]);
+const { name, motto, district } = settings;
+const description =
+  truncateWords(home.introParagraphs.join(' ')) ||
+  `${[name, motto, district].filter(Boolean).join('. ')}.`;
+
+// Only the sections that are really shown take part in the alternation of backgrounds.
+const present = {
+  intro: home.introParagraphs.length > 0,
+  identity: home.mission.length + home.vision.length + home.values.length > 0,
+  levels: home.levels.length > 0,
+  activities: home.activities.length > 0,
+  team: home.teamPhotos.length > 0,
+  news: posts.length > 0,
+};
+const ids = (Object.keys(present) as (keyof typeof present)[]).filter((id) => present[id]);
+const tinted = sectionTones(ids, 'identity');
 ---
 
 <BaseLayout title={name} description={description}>
-  <div class="bg-surface flex-1">
-    <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-8 xl:grid-cols-[3fr_2fr] xl:py-20">
-      <div>
-        <h1 class="text-3xl leading-tight font-bold sm:text-4xl xl:text-5xl">{name}</h1>
-        {motto && <p class="text-link mt-4 text-xl font-semibold sm:text-2xl">{motto}</p>}
-        {(foundedOn || district) && (
-          <div class="mt-4 text-lg">
-            {foundedOn && <p>Fundada el {formatLongDate(foundedOn)}</p>}
-            {district && <p>{district}</p>}
-          </div>
-        )}
-
-        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a
-            href="/la-escuela"
-            class="bg-primary border-primary hover:bg-primary-dark inline-flex min-h-12 items-center justify-center rounded-md border-2 px-6 font-semibold text-white"
-          >
-            Conoce la escuela
-          </a>
-          <a
-            href="/admisiones"
-            class="text-primary border-primary inline-flex min-h-12 items-center justify-center rounded-md border-2 bg-white px-6 font-semibold hover:underline"
-          >
-            Admisiones
-          </a>
-        </div>
-      </div>
-
-      <Image
-        src={seal}
-        alt=""
-        width={440}
-        widths={[280, 440, 560, 880]}
-        sizes="(min-width: 27.5rem) 440px, calc(100vw - 2rem)"
-        priority
-        class="h-auto w-full max-w-[440px] justify-self-center"
-      />
-    </div>
-  </div>
+  {/* Without photos the top is tinted, unless the section right below already is. */}
+  <Hero settings={settings} slides={home.heroSlides} tinted={!ids[0] || !tinted.has(ids[0])} />
+  <Intro
+    title={home.introTitle}
+    paragraphs={home.introParagraphs}
+    image={home.introImage}
+    tinted={tinted.has('intro')}
+  />
+  <Identity
+    mission={home.mission}
+    vision={home.vision}
+    values={home.values}
+    tinted={tinted.has('identity')}
+  />
+  <Levels levels={home.levels} tinted={tinted.has('levels')} />
+  <Activities activities={home.activities} tinted={tinted.has('activities')} />
+  <Team photos={home.teamPhotos} tinted={tinted.has('team')} />
+  <LatestNews posts={posts.slice(0, 3)} tinted={tinted.has('news')} />
+  {home.admissionsParagraphs.length === 0 && (
+    <Pending
+      what="falta el texto de admisiones."
+      field="Portada, pestaña Admisiones, campo Texto de admisiones"
+    />
+  )}
+  <Visit settings={settings} paragraphs={home.admissionsParagraphs} />
 </BaseLayout>

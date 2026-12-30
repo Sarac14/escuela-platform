@@ -1,0 +1,63 @@
+---
+import type { SanityImage } from '../../lib/format';
+import Pending from '../Pending.astro';
+import SanityPicture from '../SanityPicture.astro';
+
+interface Props {
+  title: string;
+  paragraphs: string[];
+  image: SanityImage | null;
+  tinted: boolean;
+}
+
+const { title, paragraphs, image, tinted } = Astro.props;
+---
+
+{paragraphs.length === 0 && (
+  <Pending
+    what="falta el texto de bienvenida."
+    field="Portada, pestaña Bienvenida, campo Presentación de la escuela"
+  />
+)}
+{!image && (
+  <Pending
+    what="falta la foto de bienvenida."
+    field="Portada, pestaña Bienvenida, campo Foto de la bienvenida"
+  />
+)}
+{paragraphs.length > 0 && (
+  <section aria-labelledby="bienvenida" class:list={[tinted && 'bg-surface']}>
+    <div
+      class:list={[
+        'mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-8 lg:gap-12 lg:py-20',
+        image && 'lg:grid-cols-[3fr_2fr]',
+      ]}
+    >
+      <div class="min-w-0 wrap-break-word">
+        <h2 id="bienvenida" class="text-2xl font-bold sm:text-3xl">
+          {title}
+        </h2>
+        <div class="mt-4 max-w-[60ch] space-y-4 text-lg">
+          {paragraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+        <a
+          href="/la-escuela"
+          class="text-link mt-4 inline-flex min-h-11 items-center font-semibold underline"
+        >
+          Más sobre la escuela
+        </a>
+      </div>
+      {image && (
+        <SanityPicture
+          image={image}
+          ratio={3 / 4}
+          widths={[320, 480, 640, 960]}
+          sizes="(min-width: 64rem) 26rem, (min-width: 30rem) 26rem, calc(100vw - 2rem)"
+          class="w-full max-w-[26rem] justify-self-center"
+        />
+      )}
+    </div>
+  </section>
+)}

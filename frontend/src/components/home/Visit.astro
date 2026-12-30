@@ -1,0 +1,67 @@
+---
+import { mapSearchUrl, telHref, whatsappHref, type SiteSettings } from '../../lib/format';
+
+interface Props {
+  settings: SiteSettings;
+  paragraphs: string[];
+}
+
+const { settings, paragraphs } = Astro.props;
+const { name, phone, whatsapp, openingHours, address } = settings;
+const call = telHref(phone);
+const chat = whatsappHref(whatsapp);
+const map = mapSearchUrl(name, address);
+---
+
+{/* A boxed panel with white around it, so it does not merge with the footer of the same color. */}
+<section aria-labelledby="admisiones" class="px-4 py-12 sm:px-8 lg:py-20">
+  <div class="on-dark bg-primary mx-auto grid max-w-6xl gap-8 rounded-xl px-5 py-8 text-white sm:px-10 sm:py-12 lg:grid-cols-2 lg:gap-12">
+    <div class="min-w-0 wrap-break-word">
+      <h2 id="admisiones" class="text-2xl font-bold text-white sm:text-3xl">
+        Admisiones y visitas
+      </h2>
+      {paragraphs.length > 0 && (
+        <div class="mt-4 max-w-[60ch] space-y-4 text-lg">
+          {paragraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+      )}
+      <a href="/admisiones" class="button button-inverse mt-6 w-full sm:w-auto">
+        Información de admisiones
+      </a>
+    </div>
+
+    <div class="min-w-0 wrap-break-word">
+      {(chat || call) && (
+        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          {chat && (
+            <a href={chat} class="button button-outline">
+              Escríbenos por WhatsApp
+            </a>
+          )}
+          {call && (
+            <a href={call} class="button button-outline">
+              Llamar al {phone}
+            </a>
+          )}
+        </div>
+      )}
+      {openingHours && (
+        <p class="mt-6">
+          <span class="font-semibold">Horario:</span> {openingHours}
+        </p>
+      )}
+      {map && (
+        <>
+          <p class="mt-4">
+            <span class="font-semibold">Dirección:</span> {address}
+          </p>
+          <a href={map} class="inline-flex min-h-11 items-center font-semibold underline">
+            Ver en el mapa
+          </a>
+        </>
+      )}
+    </div>
+  </div>
+</section>

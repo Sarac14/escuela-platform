@@ -1,0 +1,54 @@
+---
+import { telHref, webUrl } from '../lib/format';
+import { getSiteSettings } from '../lib/sanity';
+
+const { address, openingHours, phone, instagramUrl, facebookUrl } = await getSiteSettings();
+const call = telHref(phone);
+const socialLinks = [
+  { label: 'Instagram', href: webUrl(instagramUrl) },
+  { label: 'Facebook', href: webUrl(facebookUrl) },
+].filter((link) => link.href);
+const hasContent = Boolean(address || openingHours || call || socialLinks.length);
+---
+
+{/* The same data is in the footer, which is what small screens use. */}
+{hasContent && (
+  <div class="on-dark bg-primary hidden text-sm text-white lg:block">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-8">
+      <ul class="flex flex-wrap items-center gap-x-6">
+        {address && (
+          <li>
+            <span class="sr-only">Dirección: </span>
+            {address}
+          </li>
+        )}
+        {openingHours && (
+          <li>
+            <span class="sr-only">Horario: </span>
+            {openingHours}
+          </li>
+        )}
+        {call && (
+          <li>
+            <a href={call} class="inline-flex min-h-11 items-center hover:underline">
+              <span class="sr-only">Teléfono: </span>
+              {phone}
+            </a>
+          </li>
+        )}
+      </ul>
+      {socialLinks.length > 0 && (
+        <ul class="ml-auto flex gap-x-4">
+          {socialLinks.map(({ label, href }) => (
+            <li>
+              <a href={href} class="inline-flex min-h-11 min-w-11 items-center hover:underline">
+                {label}
+                <span class="sr-only"> de la escuela</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+)}

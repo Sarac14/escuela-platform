@@ -1,0 +1,152 @@
+---
+import { objectPosition, type SanityImage } from '../../lib/format';
+import SanityPicture from '../SanityPicture.astro';
+
+interface Props {
+  slides: SanityImage[];
+}
+
+const { slides } = Astro.props;
+const many = slides.length > 1;
+const control =
+  'text-primary hover:bg-surface border-primary inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border-2 bg-white font-semibold';
+---
+
+{/* Without JavaScript only the first photo shows, and there are no controls. */}
+<section
+  class="relative"
+  aria-roledescription={many ? 'carrusel' : undefined}
+  aria-label="Fotos de la escuela"
+  data-carousel={many ? '' : undefined}
+>
+  <div
+    class="relative aspect-[4/3] overflow-hidden lg:aspect-auto lg:h-[max(20rem,55vh)]"
+    data-slides
+  >
+    {slides.map((slide, index) => (
+      <div
+        class="absolute inset-0"
+        role={many ? 'group' : undefined}
+        aria-roledescription={many ? 'diapositiva' : undefined}
+        aria-label={many ? `${index + 1} de ${slides.length}` : undefined}
+        hidden={index > 0}
+        data-slide
+      >
+        <SanityPicture
+          image={slide}
+          widths={[640, 960, 1280, 1600, 1920]}
+          sizes="(min-width: 64rem) 100vw, 134vw"
+          priority={index === 0}
+          fill
+          style={`object-position: ${objectPosition(slide.hotspot, slide.crop)}`}
+        />
+      </div>
+    ))}
+  </div>
+
+  {many && (
+    <div
+      class="on-dark bg-primary absolute right-2 bottom-2 flex items-center gap-2 rounded-lg p-1.5"
+      hidden
+      data-controls
+    >
+      <span class="text-primary rounded-md bg-white px-2 py-1 text-sm font-semibold">
+        <span data-position>1</span> de {slides.length}
+      </span>
+      <button type="button" class={control} data-previous>
+        <span aria-hidden="true">&larr;</span>
+        <span class="sr-only">Foto anterior</span>
+      </button>
+      <button type="button" class:list={[control, 'px-3 text-sm']} data-pause>
+        Pausar
+      </button>
+      <button type="button" class={control} data-next>
+        <span aria-hidden="true">&rarr;</span>
+        <span class="sr-only">Foto siguiente</span>
+      </button>
+    </div>
+  )}
+</section>
+
+<script>
+  import { wrapIndex } from '../../lib/format';
+
+  const carousel = document.querySelector<HTMLElement>('[data-carousel]');
+
+  if (carousel) {
+    const find = (selector: string) => carousel.querySelector<HTMLElement>(selector)!;
+    const slides = [...carousel.querySelectorAll<HTMLElement>('[data-slide]')];
+    const viewport = find('[data-slides]');
+    const pause = find('[data-pause]');
+    const position = find('[data-position]');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let current = 0;
+    let stopped = false;
+    let hovered = false;
+    let focused = false;
+    let timer: number | undefined;
+
+    // Fetches a lazy photo before its turn, so it does not appear blank.
+    const preload = (index: number) => {
+      const image = slides[wrapIndex(index, slides.length)]?.querySelector('img');
+      if (image) image.loading = 'eager';
+    };
+
+    const show = (index: number) => {
+      current = wrapIndex(index, slides.length);
+      slides.forEach((slide, i) => (slide.hidden = i !== current));
+      position.textContent = String(current + 1);
+      preload(current + 1);
+    };
+
+    const update = () => {
+      window.clearInterval(timer);
+      const running = !stopped && !hovered && !focused && !document.hidden && !motion.matches;
+      // Screen readers only hear the slides that are not changing on their own.
+      viewport.setAttribute('aria-live', running ? 'off' : 'polite');
+      pause.hidden = motion.matches;
+      pause.textContent = stopped ? 'Reanudar' : 'Pausar';
+      if (running) timer = window.setInterval(() => show(current + 1), 7000);
+    };
+
+    const move = (step: number) => {
+      stopped = true;
+      update();
+      show(current + step);
+    };
+
+    find('[data-previous]').addEventListener('click', () => move(-1));
+    find('[data-next]').addEventListener('click', () => move(1));
+    pause.addEventListener('click', () => {
+      stopped = !stopped;
+      // Asking to resume wins over the pointer and the focus that are on the button.
+      if (!stopped) hovered = focused = false;
+      update();
+    });
+
+    carousel.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      hovered = true;
+      update();
+    });
+    carousel.addEventListener('pointerleave', () => {
+      hovered = false;
+      update();
+    });
+    carousel.addEventListener('focusin', () => {
+      focused = true;
+      update();
+    });
+    carousel.addEventListener('focusout', (event) => {
+      focused = carousel.contains(event.relatedTarget as Node | null);
+      update();
+    });
+    document.addEventListener('visibilitychange', update);
+    motion.addEventListener('change', update);
+    window.addEventListener('load', () => preload(current + 1));
+
+    find('[data-controls]').hidden = false;
+    update();
+  }
+</script>

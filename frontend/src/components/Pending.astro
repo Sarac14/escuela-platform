@@ -1,0 +1,17 @@
+---
+interface Props {
+  what: string;
+  field: string;
+}
+
+const { what, field } = Astro.props;
+---
+
+{/* Development only. Inline styles, so that nothing of it reaches the built CSS. */}
+{import.meta.env.DEV && (
+  <div style="width: 100%; max-width: 72rem; margin: 1rem auto; padding: 0 1rem;">
+    <p style="border: 2px dashed currentColor; border-radius: 0.375rem; padding: 1rem;">
+      <strong>Provisional:</strong> {what} Rellena en Sanity: {field}.
+    </p>
+  </div>
+)}

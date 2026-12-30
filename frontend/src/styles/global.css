@@ -79,3 +79,26 @@
     text-decoration: underline;
   }
 }
+
+@layer components {
+  .button {
+    @apply inline-flex min-h-12 items-center justify-center rounded-md border-2 px-6 py-2 text-center font-semibold;
+  }
+
+  .button-primary {
+    @apply bg-primary border-primary hover:bg-primary-dark text-white;
+  }
+
+  .button-secondary {
+    @apply text-primary border-primary bg-white hover:underline;
+  }
+
+  /* The next two go on top of the primary color. */
+  .button-inverse {
+    @apply text-primary border-white bg-white hover:underline;
+  }
+
+  .button-outline {
+    @apply hover:bg-primary-dark border-white text-white;
+  }
+}

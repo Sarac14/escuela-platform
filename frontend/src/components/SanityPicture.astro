@@ -9,11 +9,22 @@ interface Props {
   widths: number[];
   sizes: string;
   priority?: boolean;
+  /** Covers its container, which sets the size, instead of keeping its own shape. */
+  fill?: boolean;
   class?: string;
   style?: string;
 }
 
-const { image, ratio, widths, sizes, priority = false, class: className, style } = Astro.props;
+const {
+  image,
+  ratio,
+  widths,
+  sizes,
+  priority = false,
+  fill = false,
+  class: className,
+  style,
+} = Astro.props;
 const original = ratio ? undefined : croppedSize(image.asset._ref, image.crop);
 const shape = ratio ?? original!.width / original!.height;
 const candidates = original ? srcsetWidths(widths, original.width) : widths;
@@ -32,6 +43,6 @@ const largest = Math.max(...candidates);
   loading={priority ? 'eager' : 'lazy'}
   fetchpriority={priority ? 'high' : undefined}
   decoding="async"
-  class:list={['bg-surface h-auto rounded-md', className]}
+  class:list={['bg-surface', fill ? 'size-full object-cover' : 'h-auto rounded-md', className]}
   style={style}
 />
